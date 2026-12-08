@@ -866,6 +866,11 @@
         <div class="card-title"><span>🎒 부스터 아이템</span></div>
         <div class="shop-grid" id="itemShop"></div>
       </div>
+
+      <div class="card">
+        <div class="card-title"><span>🎣 낚싯대 상점</span></div>
+        <div class="shop-grid" id="rodShop"></div>
+      </div>
     </section>
 
     <!-- TAB 4: ETC (도감 & 설정) -->
@@ -919,7 +924,13 @@
       </div>
 
       <div class="canvas-wrap" id="fishCanvasWrap" style="touch-action:manipulation;">
-        <canvas id="fishCanvas" width="640" height="360"></canvas>
+        <canvas id="fishCanvas" width="640" height="360" style="width:100%; height:auto; display:block;"></canvas>
+        <div id="fishCatchOverlay" style="display:none; position:absolute; inset:12px; z-index:10; border-radius:18px; background:rgba(15,23,42,0.86); border:3px solid #fbbf24; color:#fff; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:12px;">
+          <div id="fishCatchEmoji" style="font-size:48px; line-height:1.1;"></div>
+          <div id="fishCatchName" style="font-size:20px; font-weight:800; margin-top:4px;"></div>
+          <div id="fishCatchSize" style="font-size:24px; font-weight:800; color:#fde047; margin-top:2px;"></div>
+          <div id="fishCatchReward" style="font-size:14px; font-weight:700; color:#bae6fd; margin-top:4px;"></div>
+        </div>
       </div>
 
       <div id="fishResultBanner" style="display:none; margin-top:10px; padding:10px 14px; border-radius:14px; background:var(--accent-soft); border:1px solid var(--border); font-weight:700; font-size:14px; text-align:center;"></div>
@@ -1044,6 +1055,13 @@
       { id: 'cat', name: '우주 고양이', emoji: '🐱', price: 100, desc: '보라빛 헬멧을 쓴 냥이', body: '#c4b5fd', ear: '#7c3aed', accent: '#34d399' }
     ];
 
+    const RODS = [
+      { id: 'wood', name: '대나무 낚싯대', emoji: '🎋', price: 0, desc: '기본 낚싯대', color: '#78350f', tip: '#a16207', rareBonus: 0 },
+      { id: 'carbon', name: '카본 파이터대', emoji: '⚡', price: 80, desc: '희귀 물고기 확률 UP!', color: '#1e293b', tip: '#38bdf8', rareBonus: 0.35 },
+      { id: 'gold', name: '황금 용왕대', emoji: '👑', price: 200, desc: '영웅·전설 대어 확률 대폭 UP!', color: '#d97706', tip: '#fef08a', rareBonus: 0.85 },
+      { id: 'plasma', name: '우주 레이저대', emoji: '🌌', price: 350, desc: '빛나는 네온 낚싯줄 + 전설 확률 UP!', color: '#6d28d9', tip: '#f472b6', rareBonus: 1.4 }
+    ];
+
     const THEMES = [
       { id: 'meadow', name: '햇살 초원', emoji: '🌿', price: 0, desc: '상쾌한 초록 언덕 트랙', skyTop: '#9bd8ff', skyBot: '#e8f7ff', hill: '#7cd04f', ground: '#56ab2f', groundLine: '#3d821c' },
       { id: 'beach', name: '강릉 노을 바다', emoji: '🌊', price: 150, desc: '노을 지는 동해 해변길', skyTop: '#fb923c', skyBot: '#fef08a', hill: '#38bdf8', ground: '#fde68a', groundLine: '#d97706' },
@@ -1109,7 +1127,9 @@
         sound: (localStorage.getItem('rungo_sound') || 'on') === 'on',
         faceImgData: localStorage.getItem('rungo_face_img') || '',
         ranking: readJson('rungo_ranking', []),
-        fishCaught: readJson('rungo_fish_caught', {})
+        fishCaught: readJson('rungo_fish_caught', {}),
+        rod: localStorage.getItem('rungo_rod') || 'wood',
+        ownedRods: readJson('rungo_owned_rods', ['wood'])
       };
     }
 
@@ -1337,6 +1357,27 @@
         </div>
       `;
 
+      // Shop: Rods
+      const rodShopEl = document.getElementById('rodShop');
+      if (rodShopEl) {
+        rodShopEl.innerHTML = RODS.map(rd => {
+          const owned = state.ownedRods.includes(rd.id);
+          const eq = state.rod === rd.id;
+          let btn = '';
+          if (eq) btn = `<button class="btn btn-small btn-outline" disabled>장착중</button>`;
+          else if (owned) btn = `<button class="btn btn-small btn-primary" onclick="equipRod('${rd.id}')">장착하기</button>`;
+          else btn = `<button class="btn btn-small btn-gold" onclick="buyRod('${rd.id}')">🪙 ${rd.price}</button>`;
+          return `
+            <div class="shop-card ${eq ? 'equipped' : ''}">
+              <div class="shop-preview">${rd.emoji}</div>
+              <div class="shop-name">${rd.name}</div>
+              <div class="shop-desc">${rd.desc}</div>
+              ${btn}
+            </div>
+          `;
+        }).join('');
+      }
+
       // Badges
       document.getElementById('badgeGrid').innerHTML = BADGES.map(b => {
         const ok = b.check(state);
@@ -1428,6 +1469,31 @@
       drawIdleFrame();
     }
 
+    function buyRod(id) {
+      const rd = RODS.find(r => r.id === id);
+      if (!rd) return;
+      if (state.coins < rd.price) {
+        showToast('코인이 부족해요!');
+        return;
+      }
+      state.coins -= rd.price;
+      if (!state.ownedRods.includes(id)) state.ownedRods.push(id);
+      state.rod = id;
+      localStorage.setItem('rungo_coins', String(state.coins));
+      localStorage.setItem('rungo_owned_rods', JSON.stringify(state.ownedRods));
+      localStorage.setItem('rungo_rod', id);
+      showToast(`${rd.name} 장착 완료!`);
+      renderAll();
+    }
+
+    function equipRod(id) {
+      if (!state.ownedRods.includes(id)) return;
+      state.rod = id;
+      localStorage.setItem('rungo_rod', id);
+      showToast('낚싯대를 바꿨어요!');
+      renderAll();
+    }
+
     function buyBooster(kind, price) {
       if (state.coins < price) {
         showToast('코인이 부족해요!');
@@ -1497,7 +1563,7 @@
         'rungo_total_runs', 'rungo_skin', 'rungo_theme', 'rungo_owned_skins',
         'rungo_owned_themes', 'rungo_shield_count', 'rungo_magnet_count',
         'rungo_today_date', 'rungo_today_dist', 'rungo_today_coins',
-        'rungo_today_runs', 'rungo_missions_claimed', 'rungo_face_img', 'rungo_ranking', 'rungo_fish_caught'
+        'rungo_today_runs', 'rungo_missions_claimed', 'rungo_face_img', 'rungo_ranking', 'rungo_fish_caught', 'rungo_rod', 'rungo_owned_rods'
       ];
       keys.forEach(k => localStorage.removeItem(k));
       state = loadState();
@@ -2486,11 +2552,17 @@
     let caughtPopup = null; // { fish, cm, until }
 
     function pickFish() {
-      const total = FISH_SPECIES.reduce((acc, f) => acc + f.weight, 0);
+      const curRod = RODS.find(r => r.id === state.rod) || RODS[0];
+      const bonus = curRod.rareBonus || 0;
+      const weighted = FISH_SPECIES.map((f, idx) => ({
+        f,
+        w: idx >= 4 ? f.weight * (1 + bonus) : f.weight
+      }));
+      const total = weighted.reduce((acc, item) => acc + item.w, 0);
       let r = Math.random() * total;
-      for (const f of FISH_SPECIES) {
-        r -= f.weight;
-        if (r <= 0) return f;
+      for (const item of weighted) {
+        r -= item.w;
+        if (r <= 0) return item.f;
       }
       return FISH_SPECIES[0];
     }
@@ -2568,15 +2640,16 @@
         fctx.stroke();
       }
 
-      // Boat + Character holding fishing rod
-      const boatBob = Math.sin(fishAnimT * 1.4) * 4;
-      const boatX = 148;
-      const boatY = waterY + 6 + boatBob;
+      // Bigger Foreground Boat + Character holding equipped fishing rod
+      const boatBob = Math.sin(fishAnimT * 1.4) * 5;
+      const boatX = 165;
+      const boatY = waterY + 56 + boatBob;
 
-      // Draw equipped character standing on boat
+      // Draw equipped character standing on boat (1.35x foreground scale)
       const sk = SKINS.find(s => s.id === state.skin) || SKINS[0];
       fctx.save();
-      fctx.translate(boatX - 8, boatY - 26);
+      fctx.translate(boatX - 16, boatY - 38);
+      fctx.scale(1.35, 1.35);
       // Character torso
       if (customFaceImg && customFaceImg.complete && state.faceImgData) {
         fctx.fillStyle = sk.body;
@@ -2588,7 +2661,6 @@
         fctx.strokeStyle = '#fff'; fctx.lineWidth = 2.5;
         fctx.beginPath(); fctx.arc(0, -14, 21, 0, Math.PI * 2); fctx.stroke();
       } else if (sk.id === 'cat') {
-        // Space cat on boat
         fctx.fillStyle = '#f8fafc';
         fctx.beginPath(); fctx.roundRect(-14, 0, 28, 18, 8); fctx.fill();
         fctx.strokeStyle = '#94a3b8'; fctx.lineWidth = 2; fctx.stroke();
@@ -2613,107 +2685,80 @@
       }
       fctx.restore();
 
-      // Fishing rod held in character's hand
-      const handX = boatX + 6;
-      const handY = boatY - 18;
-      const rodTipX = boatX + 125;
-      const rodTipY = boatY - 82 + (fishPhase === 'bite' ? Math.sin(fishAnimT * 8) * 5 : 0);
-      fctx.strokeStyle = '#78350f';
-      fctx.lineWidth = 5;
+      // Equipped fishing rod held in character's hand
+      const curRod = RODS.find(r => r.id === state.rod) || RODS[0];
+      const handX = boatX + 4;
+      const handY = boatY - 24;
+      const rodTipX = boatX + 185;
+      const rodTipY = boatY - 122 + (fishPhase === 'bite' ? Math.sin(fishAnimT * 8) * 6 : 0);
+      fctx.strokeStyle = curRod.color;
+      fctx.lineWidth = 7;
+      fctx.lineCap = 'round';
       fctx.beginPath();
       fctx.moveTo(handX, handY);
-      fctx.quadraticCurveTo(boatX + 65, boatY - 62, rodTipX, rodTipY);
+      fctx.quadraticCurveTo(boatX + 95, boatY - 95, rodTipX, rodTipY);
       fctx.stroke();
+      // Rod glowing tip
+      fctx.fillStyle = curRod.tip;
+      fctx.beginPath();
+      fctx.arc(rodTipX, rodTipY, 5, 0, Math.PI * 2);
+      fctx.fill();
 
-      // Wooden boat hull
+      // Bigger wooden boat hull in foreground
       fctx.fillStyle = '#b45309';
       fctx.beginPath();
-      fctx.moveTo(boatX - 66, boatY - 10);
-      fctx.lineTo(boatX + 68, boatY - 10);
-      fctx.lineTo(boatX + 48, boatY + 14);
-      fctx.lineTo(boatX - 48, boatY + 14);
+      fctx.moveTo(boatX - 110, boatY - 14);
+      fctx.lineTo(boatX + 115, boatY - 14);
+      fctx.lineTo(boatX + 82, boatY + 24);
+      fctx.lineTo(boatX - 82, boatY + 24);
       fctx.closePath();
       fctx.fill();
       fctx.strokeStyle = '#78350f';
-      fctx.lineWidth = 3;
+      fctx.lineWidth = 4;
       fctx.stroke();
-      // Boat rim stripe
       fctx.fillStyle = '#fef3c7';
-      fctx.fillRect(boatX - 62, boatY - 10, 126, 4);
+      fctx.fillRect(boatX - 104, boatY - 14, 212, 6);
 
-      if (fishPhase !== 'idle') {
-        const bobX = W * 0.65;
-        const bobBounce = fishPhase === 'bite'
-          ? Math.sin(fishAnimT * 6) * 10 + 8
-          : Math.sin(fishAnimT * 1.6) * 3;
-        const bobY = waterY + 12 + bobBounce;
+      // Always show fishing line right in front
+      const bobX = W * 0.68;
+      const bobBounce = fishPhase === 'bite'
+        ? Math.sin(fishAnimT * 6) * 10 + 8
+        : Math.sin(fishAnimT * 1.6) * 3;
+      const bobY = (fishPhase === 'idle' ? waterY + 34 : waterY + 42) + bobBounce;
 
-        // Line from rod tip to bobber
-        fctx.strokeStyle = 'rgba(255,255,255,0.9)';
-        fctx.lineWidth = 2;
+      // Visible line from rod tip to bobber
+      fctx.strokeStyle = curRod.id === 'plasma' ? '#f472b6' : 'rgba(255,255,255,0.95)';
+      fctx.lineWidth = 2.8;
+      fctx.beginPath();
+      fctx.moveTo(rodTipX, rodTipY);
+      fctx.lineTo(bobX, bobY);
+      fctx.stroke();
+
+      // Ripples
+      if (fishPhase === 'bite') {
+        fctx.strokeStyle = '#fef08a';
+        fctx.lineWidth = 3.5;
+        const r1 = 18 + ((fishAnimT * 18) % 30);
         fctx.beginPath();
-        fctx.moveTo(rodTipX, rodTipY);
-        fctx.lineTo(bobX, bobY);
+        fctx.ellipse(bobX, bobY + 4, r1 * 1.4, r1 * 0.45, 0, 0, Math.PI * 2);
         fctx.stroke();
-
-        // Ripples
-        if (fishPhase === 'bite') {
-          fctx.strokeStyle = '#fef08a';
-          fctx.lineWidth = 3;
-          const r1 = 16 + ((fishAnimT * 18) % 28);
-          fctx.beginPath();
-          fctx.ellipse(bobX, waterY + 14, r1 * 1.4, r1 * 0.45, 0, 0, Math.PI * 2);
-          fctx.stroke();
-        }
-
-        // Bobber
-        fctx.fillStyle = '#ef4444';
-        fctx.beginPath();
-        fctx.arc(bobX, bobY - 4, 11, Math.PI, 0);
-        fctx.fill();
-        fctx.fillStyle = '#ffffff';
-        fctx.beginPath();
-        fctx.arc(bobX, bobY - 4, 11, 0, Math.PI);
-        fctx.fill();
-
-        if (fishPhase === 'bite') {
-          fctx.fillStyle = '#fef08a';
-          fctx.font = 'bold 28px Pretendard, sans-serif';
-          fctx.textAlign = 'center';
-          fctx.fillText('❗ 입질 왔다!!', bobX, waterY - 26);
-        }
       }
 
-      // Big caught fish popup overlay
-      if (caughtPopup && performance.now() < caughtPopup.until) {
-        const cf = caughtPopup.fish;
-        fctx.save();
-        fctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
-        fctx.beginPath();
-        fctx.roundRect(W / 2 - 175, H / 2 - 110, 350, 220, 22);
-        fctx.fill();
-        fctx.strokeStyle = '#fbbf24';
-        fctx.lineWidth = 3;
-        fctx.stroke();
+      // Bobber
+      fctx.fillStyle = '#ef4444';
+      fctx.beginPath();
+      fctx.arc(bobX, bobY - 4, 13, Math.PI, 0);
+      fctx.fill();
+      fctx.fillStyle = '#ffffff';
+      fctx.beginPath();
+      fctx.arc(bobX, bobY - 4, 13, 0, Math.PI);
+      fctx.fill();
 
-        fctx.textAlign = 'center';
-        fctx.font = '56px Pretendard, sans-serif';
-        fctx.fillText(cf.emoji, W / 2, H / 2 - 36);
-
-        fctx.fillStyle = '#ffffff';
-        fctx.font = 'bold 24px Pretendard, sans-serif';
-        fctx.fillText(`[${cf.grade}] ${cf.name}`, W / 2, H / 2 + 12);
-
-        fctx.fillStyle = '#fde047';
+      if (fishPhase === 'bite') {
+        fctx.fillStyle = '#fef08a';
         fctx.font = 'bold 28px Pretendard, sans-serif';
-        fctx.fillText(`크기 ${caughtPopup.cm}cm!`, W / 2, H / 2 + 52);
-
-        fctx.fillStyle = '#bae6fd';
-        fctx.font = 'bold 17px Pretendard, sans-serif';
-        fctx.fillText(`+🪙 ${cf.coins} 코인  ·  +⚡ ${cf.xp} XP`, W / 2, H / 2 + 86);
-        fctx.restore();
-      } else if (caughtPopup && performance.now() >= caughtPopup.until) {
-        caughtPopup = null;
+        fctx.textAlign = 'center';
+        fctx.fillText('❗ 입질 왔다!!', bobX, bobY - 30);
       }
 
       requestAnimationFrame(drawFishScene);
@@ -2757,7 +2802,19 @@
         fishActionBtn.textContent = '🎣 또 낚시하기!';
         const caughtFish = pickFish();
         const fishCm = Math.floor(caughtFish.minCm + Math.random() * (caughtFish.maxCm - caughtFish.minCm + 1));
-        caughtPopup = { fish: caughtFish, cm: fishCm, until: performance.now() + 2800 };
+        const fOverlay = document.getElementById('fishCatchOverlay');
+        const fEmoji = document.getElementById('fishCatchEmoji');
+        const fName = document.getElementById('fishCatchName');
+        const fSize = document.getElementById('fishCatchSize');
+        const fReward = document.getElementById('fishCatchReward');
+        if (fOverlay && fEmoji && fName && fSize && fReward) {
+          fEmoji.textContent = caughtFish.emoji;
+          fName.textContent = `[${caughtFish.grade}] ${caughtFish.name}`;
+          fSize.textContent = `크기 ${fishCm}cm!`;
+          fReward.textContent = `+🪙 ${caughtFish.coins} 코인 · +⚡ ${caughtFish.xp} XP`;
+          fOverlay.style.display = 'flex';
+          setTimeout(() => { fOverlay.style.display = 'none'; }, 2400);
+        }
         state.coins += caughtFish.coins;
         state.xp += caughtFish.xp;
         state.fishCaught[caughtFish.id] = (state.fishCaught[caughtFish.id] || 0) + 1;
