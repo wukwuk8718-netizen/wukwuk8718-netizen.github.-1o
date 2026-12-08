@@ -2685,27 +2685,77 @@
       }
       fctx.restore();
 
-      // Equipped fishing rod held in character's hand
+      // Equipped fishing rod held in character's hand (with realistic grip, spinning reel, and guides)
       const curRod = RODS.find(r => r.id === state.rod) || RODS[0];
       const handX = boatX + 4;
       const handY = boatY - 24;
+      const ctrlX = boatX + 95;
+      const ctrlY = boatY - 95;
       const rodTipX = boatX + 185;
       const rodTipY = boatY - 122 + (fishPhase === 'bite' ? Math.sin(fishAnimT * 8) * 6 : 0);
+
+      // Rod shaft
       fctx.strokeStyle = curRod.color;
       fctx.lineWidth = 8;
       fctx.lineCap = 'round';
       fctx.beginPath();
       fctx.moveTo(handX, handY);
-      fctx.quadraticCurveTo(boatX + 95, boatY - 95, rodTipX, rodTipY);
+      fctx.quadraticCurveTo(ctrlX, ctrlY, rodTipX, rodTipY);
       fctx.stroke();
-      // Reel on rod handle
+
+      // Cork / EVA handle grip
+      fctx.strokeStyle = '#334155';
+      fctx.lineWidth = 11;
+      fctx.beginPath();
+      fctx.moveTo(handX - 4, handY + 3);
+      fctx.lineTo(handX + 20, handY - 11);
+      fctx.stroke();
+
+      // Realistic spinning reel (mount + spool + crank handle)
+      const reelX = handX + 28;
+      const reelY = handY - 7;
+      // Reel foot
+      fctx.strokeStyle = '#94a3b8';
+      fctx.lineWidth = 3;
+      fctx.beginPath();
+      fctx.moveTo(handX + 26, handY - 15);
+      fctx.lineTo(reelX, reelY);
+      fctx.stroke();
+      // Reel body & metallic spool
       fctx.fillStyle = curRod.reel || '#cbd5e1';
       fctx.beginPath();
-      fctx.arc(handX + 24, handY - 14, 7, 0, Math.PI * 2);
+      fctx.arc(reelX, reelY, 10, 0, Math.PI * 2);
       fctx.fill();
-      fctx.strokeStyle = '#ffffff';
-      fctx.lineWidth = 1.5;
+      fctx.strokeStyle = '#e2e8f0';
+      fctx.lineWidth = 2;
       fctx.stroke();
+      // Spool inner metallic core + crank handle
+      fctx.fillStyle = '#0f172a';
+      fctx.beginPath();
+      fctx.arc(reelX, reelY, 4.5, 0, Math.PI * 2);
+      fctx.fill();
+      fctx.strokeStyle = '#cbd5e1';
+      fctx.lineWidth = 2.2;
+      fctx.beginPath();
+      fctx.moveTo(reelX, reelY);
+      fctx.lineTo(reelX - 9, reelY + 8);
+      fctx.stroke();
+      fctx.fillStyle = '#f8fafc';
+      fctx.beginPath();
+      fctx.arc(reelX - 9, reelY + 8, 3, 0, Math.PI * 2);
+      fctx.fill();
+
+      // Rod guide rings along the curve
+      [0.32, 0.56, 0.78].forEach(t => {
+        const gx = (1 - t) * (1 - t) * handX + 2 * (1 - t) * t * ctrlX + t * t * rodTipX;
+        const gy = (1 - t) * (1 - t) * handY + 2 * (1 - t) * t * ctrlY + t * t * rodTipY;
+        fctx.strokeStyle = '#e2e8f0';
+        fctx.lineWidth = 2;
+        fctx.beginPath();
+        fctx.arc(gx + 2, gy + 4, 3.2, 0, Math.PI * 2);
+        fctx.stroke();
+      });
+
       // Rod glowing tip
       fctx.fillStyle = curRod.tip;
       fctx.beginPath();
