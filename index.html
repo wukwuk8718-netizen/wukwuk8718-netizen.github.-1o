@@ -2698,56 +2698,134 @@
       fctx.lineCap = 'round';
       fctx.lineJoin = 'miter';
       if (curRod.id === 'carbon') {
-        // Lightning-bolt shaped fishing rod!
-        const p1x = handX + (rodTipX - handX) * 0.28, p1y = handY + (rodTipY - handY) * 0.35 - 16;
-        const p2x = handX + (rodTipX - handX) * 0.45, p2y = handY + (rodTipY - handY) * 0.38 + 14;
-        const p3x = handX + (rodTipX - handX) * 0.72, p3y = handY + (rodTipY - handY) * 0.72 - 18;
-        const p4x = handX + (rodTipX - handX) * 0.84, p4y = handY + (rodTipY - handY) * 0.76 + 10;
-        // Outer electric glow
-        fctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
-        fctx.lineWidth = 15;
+        // Thick 3D black-outlined yellow lightning-bolt polygon (matching reference illustration!)
+        const dx = rodTipX - handX;
+        const dy = rodTipY - handY;
+        const len = Math.hypot(dx, dy);
+        const ang = Math.atan2(dy, dx);
+        fctx.save();
+        fctx.translate(handX, handY);
+        fctx.rotate(ang);
+        // Draw lightning bolt polygon from (0,0) to (len, 0)
         fctx.beginPath();
-        fctx.moveTo(handX, handY); fctx.lineTo(p1x, p1y); fctx.lineTo(p2x, p2y); fctx.lineTo(p3x, p3y); fctx.lineTo(p4x, p4y); fctx.lineTo(rodTipX, rodTipY);
+        fctx.moveTo(0, 0);
+        fctx.lineTo(len * 0.34, -20);
+        fctx.lineTo(len * 0.30, -5);
+        fctx.lineTo(len * 0.66, -24);
+        fctx.lineTo(len * 0.58, -6);
+        fctx.lineTo(len, -18);
+        fctx.lineTo(len * 0.72, 16);
+        fctx.lineTo(len * 0.76, 3);
+        fctx.lineTo(len * 0.40, 18);
+        fctx.lineTo(len * 0.44, 5);
+        fctx.closePath();
+        // 3D dark drop-shadow offset
+        fctx.save();
+        fctx.translate(-3, 5);
+        fctx.fillStyle = '#0f172a';
+        fctx.fill();
+        fctx.restore();
+        // Bright golden-yellow fill + bold black outline
+        fctx.fillStyle = '#facc15';
+        fctx.fill();
+        fctx.lineWidth = 4.5;
+        fctx.lineJoin = 'round';
+        fctx.strokeStyle = '#0f172a';
         fctx.stroke();
-        // Bold yellow lightning bolt body
-        fctx.strokeStyle = '#fde047';
-        fctx.lineWidth = 8.5;
+        // Inner highlight stripe
+        fctx.strokeStyle = '#fef9c3';
+        fctx.lineWidth = 2;
         fctx.beginPath();
-        fctx.moveTo(handX, handY); fctx.lineTo(p1x, p1y); fctx.lineTo(p2x, p2y); fctx.lineTo(p3x, p3y); fctx.lineTo(p4x, p4y); fctx.lineTo(rodTipX, rodTipY);
+        fctx.moveTo(len * 0.18, -5);
+        fctx.lineTo(len * 0.52, -13);
         fctx.stroke();
-        // Crisp white-blue inner core
-        fctx.strokeStyle = '#e0f2fe';
-        fctx.lineWidth = 3;
-        fctx.stroke();
+        fctx.restore();
       } else if (curRod.id === 'gold') {
-        // Dragon-wave golden rod
-        fctx.strokeStyle = '#f59e0b';
-        fctx.lineWidth = 9;
+        // Thick 3D black-outlined ornate golden dragon rod with ruby & crest
+        const dx = rodTipX - handX;
+        const dy = rodTipY - handY;
+        const len = Math.hypot(dx, dy);
+        const ang = Math.atan2(dy, dx);
+        fctx.save();
+        fctx.translate(handX, handY);
+        fctx.rotate(ang);
+        // 3D shadow
+        fctx.fillStyle = '#0f172a';
         fctx.beginPath();
-        fctx.moveTo(handX, handY);
-        fctx.bezierCurveTo(handX + 55, handY - 95, handX + 120, handY - 15, rodTipX, rodTipY);
+        fctx.moveTo(-2, 4);
+        fctx.quadraticCurveTo(len * 0.45, -14, len + 2, -2);
+        fctx.lineTo(len - 8, 12);
+        fctx.quadraticCurveTo(len * 0.45, 2, -2, 10);
+        fctx.closePath();
+        fctx.fill();
+        // Golden body + bold black outline
+        fctx.fillStyle = '#fbbf24';
+        fctx.strokeStyle = '#0f172a';
+        fctx.lineWidth = 4;
+        fctx.beginPath();
+        fctx.moveTo(0, 0);
+        fctx.quadraticCurveTo(len * 0.45, -16, len, -4);
+        fctx.lineTo(len - 10, 9);
+        fctx.quadraticCurveTo(len * 0.45, -2, 0, 7);
+        fctx.closePath();
+        fctx.fill();
         fctx.stroke();
-        fctx.strokeStyle = '#fef08a';
-        fctx.lineWidth = 3.5;
-        fctx.stroke();
+        // Ruby gem near handle + crown spikes at tip
+        fctx.fillStyle = '#ef4444';
+        fctx.beginPath(); fctx.arc(len * 0.22, -1, 5.5, 0, Math.PI * 2); fctx.fill(); fctx.stroke();
+        fctx.fillStyle = '#fef08a';
+        fctx.beginPath();
+        fctx.moveTo(len - 14, -6); fctx.lineTo(len - 4, -18); fctx.lineTo(len + 6, -4);
+        fctx.closePath(); fctx.fill(); fctx.stroke();
+        fctx.restore();
       } else if (curRod.id === 'plasma') {
-        // Dual neon cosmic laser rod
-        fctx.strokeStyle = 'rgba(244, 114, 182, 0.6)';
-        fctx.lineWidth = 14;
+        // Thick 3D black-outlined sci-fi cosmic laser rod with fins & glowing core
+        const dx = rodTipX - handX;
+        const dy = rodTipY - handY;
+        const len = Math.hypot(dx, dy);
+        const ang = Math.atan2(dy, dx);
+        fctx.save();
+        fctx.translate(handX, handY);
+        fctx.rotate(ang);
+        // 3D outline body
+        fctx.fillStyle = '#4c1d95';
+        fctx.strokeStyle = '#0f172a';
+        fctx.lineWidth = 4;
         fctx.beginPath();
-        fctx.moveTo(handX, handY);
-        fctx.quadraticCurveTo(ctrlX, ctrlY, rodTipX, rodTipY);
-        fctx.stroke();
-        fctx.strokeStyle = '#22d3ee';
-        fctx.lineWidth = 5.5;
-        fctx.stroke();
+        fctx.moveTo(0, -5);
+        fctx.lineTo(len * 0.85, -8);
+        fctx.lineTo(len + 4, 0);
+        fctx.lineTo(len * 0.85, 8);
+        fctx.lineTo(0, 5);
+        fctx.closePath();
+        fctx.fill(); fctx.stroke();
+        // Rocket fins
+        fctx.fillStyle = '#22d3ee';
+        fctx.beginPath(); fctx.moveTo(len * 0.15, -5); fctx.lineTo(len * 0.05, -16); fctx.lineTo(len * 0.3, -6); fctx.closePath(); fctx.fill(); fctx.stroke();
+        fctx.beginPath(); fctx.moveTo(len * 0.15, 5); fctx.lineTo(len * 0.05, 16); fctx.lineTo(len * 0.3, 6); fctx.closePath(); fctx.fill(); fctx.stroke();
+        // Glowing neon pink plasma core
+        fctx.strokeStyle = '#f472b6';
+        fctx.lineWidth = 4;
+        fctx.beginPath(); fctx.moveTo(len * 0.15, 0); fctx.lineTo(len * 0.92, 0); fctx.stroke();
+        fctx.restore();
       } else {
-        fctx.strokeStyle = curRod.color;
-        fctx.lineWidth = 8;
+        // Realistic black-outlined segmented bamboo rod + bamboo leaf
+        fctx.strokeStyle = '#0f172a';
+        fctx.lineWidth = 12;
         fctx.beginPath();
         fctx.moveTo(handX, handY);
         fctx.quadraticCurveTo(ctrlX, ctrlY, rodTipX, rodTipY);
         fctx.stroke();
+        fctx.strokeStyle = '#84cc16';
+        fctx.lineWidth = 7.5;
+        fctx.stroke();
+        // Bamboo leaf at tip
+        fctx.fillStyle = '#22c55e';
+        fctx.strokeStyle = '#0f172a';
+        fctx.lineWidth = 2.5;
+        fctx.beginPath();
+        fctx.ellipse(rodTipX - 16, rodTipY - 6, 11, 4, -0.5, 0, Math.PI * 2);
+        fctx.fill(); fctx.stroke();
       }
 
       // Cork / EVA handle grip
