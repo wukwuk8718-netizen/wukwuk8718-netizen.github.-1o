@@ -910,6 +910,17 @@
     </section>
   </div>
 
+  <!-- First-visit Nickname Modal -->
+  <div id="nickModal" style="display:none; position:fixed; inset:0; z-index:200; background:rgba(15,23,42,0.72); backdrop-filter:blur(6px); align-items:center; justify-content:center; padding:20px;">
+    <div class="card" style="width:100%; max-width:340px; margin:0; text-align:center; padding:22px 18px;">
+      <div style="font-size:32px; margin-bottom:6px;">🏃</div>
+      <div style="font-family:'Jua','Pretendard',sans-serif; font-size:20px; margin-bottom:6px;">닉네임을 정해 주세요!</div>
+      <div style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">랭킹 보드와 내 기록에 표시될 이름이에요.</div>
+      <input type="text" id="modalNickInput" class="text-input" maxlength="12" placeholder="예: 수민" style="width:100%; text-align:center; margin-bottom:12px;" />
+      <button class="btn btn-primary" id="modalNickSaveBtn" type="button">이 이름으로 시작하기 →</button>
+    </div>
+  </div>
+
   <!-- Bottom Navigation -->
   <nav class="bottom-nav">
     <div class="nav-inner">
@@ -2062,6 +2073,44 @@
       };
       reader.readAsDataURL(file);
       e.target.value = '';
+    });
+
+    // First-visit nickname modal
+    const nickModal = document.getElementById('nickModal');
+    const modalNickInput = document.getElementById('modalNickInput');
+    function applyNewNickname(val) {
+      const clean = (val || '').trim();
+      if (!clean) return false;
+      const oldName = state.nickname;
+      state.nickname = clean;
+      localStorage.setItem('rungo_nickname', clean);
+      if (Array.isArray(state.ranking)) {
+        let changed = false;
+        state.ranking.forEach(r => {
+          if (r.name === '플레이어' || r.name === oldName) {
+            r.name = clean;
+            changed = true;
+          }
+        });
+        if (changed) localStorage.setItem('rungo_ranking', JSON.stringify(state.ranking));
+      }
+      renderAll();
+      return true;
+    }
+    if (!localStorage.getItem('rungo_nickname') && nickModal) {
+      nickModal.style.display = 'flex';
+    }
+    document.getElementById('modalNickSaveBtn').addEventListener('click', () => {
+      if (!applyNewNickname(modalNickInput.value)) {
+        showToast('닉네임을 입력해 주세요!');
+        modalNickInput.focus();
+        return;
+      }
+      nickModal.style.display = 'none';
+      showToast(`${state.nickname}님, 환영해요!`);
+    });
+    modalNickInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('modalNickSaveBtn').click();
     });
 
     // Init
