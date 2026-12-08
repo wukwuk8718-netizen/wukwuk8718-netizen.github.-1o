@@ -2113,6 +2113,33 @@
       if (e.key === 'Enter') document.getElementById('modalNickSaveBtn').click();
     });
 
+    // Secret cheat: tap top-left brand badge 5 times
+    let secretTaps = 0;
+    let secretTimer = null;
+    const brandBadgeEl = document.querySelector('.brand-badge');
+    if (brandBadgeEl) {
+      brandBadgeEl.addEventListener('click', () => {
+        secretTaps++;
+        clearTimeout(secretTimer);
+        secretTimer = setTimeout(() => { secretTaps = 0; }, 1800);
+        if (secretTaps >= 5) {
+          secretTaps = 0;
+          state.coins += 5000;
+          state.shieldCount += 30;
+          state.magnetCount += 30;
+          state.ownedSkins = SKINS.map(s => s.id);
+          state.ownedThemes = THEMES.map(t => t.id);
+          localStorage.setItem('rungo_coins', String(state.coins));
+          localStorage.setItem('rungo_shield_count', String(state.shieldCount));
+          localStorage.setItem('rungo_magnet_count', String(state.magnetCount));
+          localStorage.setItem('rungo_owned_skins', JSON.stringify(state.ownedSkins));
+          localStorage.setItem('rungo_owned_themes', JSON.stringify(state.ownedThemes));
+          renderAll();
+          showToast('✨ 비밀 보너스 적용! (+5000 코인)');
+        }
+      });
+    }
+
     // Init
     renderAll();
     drawIdleFrame();
