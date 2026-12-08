@@ -2694,14 +2694,61 @@
       const rodTipX = boatX + 185;
       const rodTipY = boatY - 122 + (fishPhase === 'bite' ? Math.sin(fishAnimT * 8) * 6 : 0);
 
-      // Rod shaft
-      fctx.strokeStyle = curRod.color;
-      fctx.lineWidth = 8;
+      // Rod shaft (shape depends on equipped rod!)
       fctx.lineCap = 'round';
-      fctx.beginPath();
-      fctx.moveTo(handX, handY);
-      fctx.quadraticCurveTo(ctrlX, ctrlY, rodTipX, rodTipY);
-      fctx.stroke();
+      fctx.lineJoin = 'miter';
+      if (curRod.id === 'carbon') {
+        // Lightning-bolt shaped fishing rod!
+        const p1x = handX + (rodTipX - handX) * 0.28, p1y = handY + (rodTipY - handY) * 0.35 - 16;
+        const p2x = handX + (rodTipX - handX) * 0.45, p2y = handY + (rodTipY - handY) * 0.38 + 14;
+        const p3x = handX + (rodTipX - handX) * 0.72, p3y = handY + (rodTipY - handY) * 0.72 - 18;
+        const p4x = handX + (rodTipX - handX) * 0.84, p4y = handY + (rodTipY - handY) * 0.76 + 10;
+        // Outer electric glow
+        fctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+        fctx.lineWidth = 15;
+        fctx.beginPath();
+        fctx.moveTo(handX, handY); fctx.lineTo(p1x, p1y); fctx.lineTo(p2x, p2y); fctx.lineTo(p3x, p3y); fctx.lineTo(p4x, p4y); fctx.lineTo(rodTipX, rodTipY);
+        fctx.stroke();
+        // Bold yellow lightning bolt body
+        fctx.strokeStyle = '#fde047';
+        fctx.lineWidth = 8.5;
+        fctx.beginPath();
+        fctx.moveTo(handX, handY); fctx.lineTo(p1x, p1y); fctx.lineTo(p2x, p2y); fctx.lineTo(p3x, p3y); fctx.lineTo(p4x, p4y); fctx.lineTo(rodTipX, rodTipY);
+        fctx.stroke();
+        // Crisp white-blue inner core
+        fctx.strokeStyle = '#e0f2fe';
+        fctx.lineWidth = 3;
+        fctx.stroke();
+      } else if (curRod.id === 'gold') {
+        // Dragon-wave golden rod
+        fctx.strokeStyle = '#f59e0b';
+        fctx.lineWidth = 9;
+        fctx.beginPath();
+        fctx.moveTo(handX, handY);
+        fctx.bezierCurveTo(handX + 55, handY - 95, handX + 120, handY - 15, rodTipX, rodTipY);
+        fctx.stroke();
+        fctx.strokeStyle = '#fef08a';
+        fctx.lineWidth = 3.5;
+        fctx.stroke();
+      } else if (curRod.id === 'plasma') {
+        // Dual neon cosmic laser rod
+        fctx.strokeStyle = 'rgba(244, 114, 182, 0.6)';
+        fctx.lineWidth = 14;
+        fctx.beginPath();
+        fctx.moveTo(handX, handY);
+        fctx.quadraticCurveTo(ctrlX, ctrlY, rodTipX, rodTipY);
+        fctx.stroke();
+        fctx.strokeStyle = '#22d3ee';
+        fctx.lineWidth = 5.5;
+        fctx.stroke();
+      } else {
+        fctx.strokeStyle = curRod.color;
+        fctx.lineWidth = 8;
+        fctx.beginPath();
+        fctx.moveTo(handX, handY);
+        fctx.quadraticCurveTo(ctrlX, ctrlY, rodTipX, rodTipY);
+        fctx.stroke();
+      }
 
       // Cork / EVA handle grip
       fctx.strokeStyle = '#334155';
