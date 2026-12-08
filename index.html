@@ -944,6 +944,15 @@
       <div class="card-title"><span>🐟 동해 바다 물고기 도감</span></div>
       <div class="badge-grid" id="fishDexGrid"></div>
     </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>🏆 대어 크기 랭킹</span>
+        <button class="btn btn-small btn-outline" id="shareFishBtn" type="button">📤 대어 공유</button>
+      </div>
+      <div id="fishShareBox" style="display:none; margin-bottom:10px; padding:10px 12px; border-radius:12px; background:var(--surface-soft); border:1px solid var(--border); font-size:13px; white-space:pre-line; user-select:text; -webkit-user-select:text;"></div>
+      <div id="fishRankingList"></div>
+    </div>
   </section>
 
   <!-- TAB 1.6: GAMBLE (룰렛 & 주사위) -->
@@ -1301,6 +1310,48 @@
             row.appendChild(left);
             row.appendChild(score);
             rankWrap.appendChild(row);
+          });
+        }
+      }
+
+      // Fishing Size Ranking Board (safe textContent rendering)
+      const fishRankWrap = document.getElementById('fishRankingList');
+      if (fishRankWrap) {
+        fishRankWrap.innerHTML = '';
+        let fList = [];
+        try { fList = JSON.parse(localStorage.getItem('rungo_fish_ranking') || '[]'); } catch(e) { fList = []; }
+        if (!Array.isArray(fList)) fList = [];
+        if (fList.length === 0) {
+          const empty = document.createElement('div');
+          empty.style.fontSize = '13px';
+          empty.style.color = 'var(--text-muted)';
+          empty.textContent = '아직 잡은 물고기가 없어요. 첫 대어를 낚아 보세요!';
+          fishRankWrap.appendChild(empty);
+        } else {
+          fList.slice(0, 10).forEach((entry, idx) => {
+            const row = document.createElement('div');
+            row.className = 'mission-item';
+            const left = document.createElement('div');
+            left.className = 'mission-info';
+            const title = document.createElement('div');
+            title.className = 'mission-name';
+            const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}위`;
+            title.textContent = `${medal} ${entry.name || '플레이어'}`;
+            const sub = document.createElement('div');
+            sub.className = 'mission-sub';
+            sub.textContent = `${entry.emoji || '🐟'} ${entry.fishName || ''} · ${entry.date || ''}`;
+            left.appendChild(title);
+            left.appendChild(sub);
+
+            const score = document.createElement('div');
+            score.style.fontWeight = '800';
+            score.style.fontSize = '15px';
+            score.style.color = 'var(--accent-dark)';
+            score.textContent = `${entry.cm || 0}cm`;
+
+            row.appendChild(left);
+            row.appendChild(score);
+            fishRankWrap.appendChild(row);
           });
         }
       }
@@ -3203,6 +3254,26 @@
         localStorage.setItem('rungo_coins', String(state.coins));
         localStorage.setItem('rungo_xp', String(state.xp));
         localStorage.setItem('rungo_fish_caught', JSON.stringify(state.fishCaught));
+        // Update fishing size ranking (personal best cm per nickname)
+        try {
+          let fRank = JSON.parse(localStorage.getItem('rungo_fish_ranking') || '[]');
+          if (!Array.isArray(fRank)) fRank = [];
+          const myNick = state.nickname || '플레이어';
+          const existing = fRank.find(r => r.name === myNick);
+          const todayStr = new Date().toISOString().slice(5, 10).replace('-', '/');
+          if (existing) {
+            if (fishCm > (existing.cm || 0)) {
+              existing.cm = fishCm;
+              existing.fishName = caughtFish.name;
+              existing.emoji = caughtFish.emoji;
+              existing.date = todayStr;
+            }
+          } else {
+            fRank.push({ name: myNick, cm: fishCm, fishName: caughtFish.name, emoji: caughtFish.emoji, date: todayStr });
+          }
+          fRank.sort((a, b) => (b.cm || 0) - (a.cm || 0));
+          localStorage.setItem('rungo_fish_ranking', JSON.stringify(fRank.slice(0, 20)));
+        } catch(e) {}
         fishStatusLabel.textContent = `${caughtFish.emoji} ${caughtFish.name} (${fishCm}cm)`;
         if (fishResultBanner) {
           fishResultBanner.textContent = `🎉 [${caughtFish.grade}] ${caughtFish.emoji} ${caughtFish.name} (${fishCm}cm) 낚시 성공! (+🪙${caughtFish.coins} / +⚡${caughtFish.xp}XP)`;
@@ -3216,6 +3287,23 @@
 
     if (fishActionBtn) {
       fishActionBtn.addEventListener('click', handleFishTap);
+    }
+    const shareFishBtn = document.getElementById('shareFishBtn');
+    if (shareFishBtn) {
+      shareFishBtn.addEventListener('click', () => {
+        const box = document.getElementById('fishShareBox');
+        if (!box) return;
+        let fRank = [];
+        try { fRank = JSON.parse(localStorage.getItem('rungo_fish_ranking') || '[]'); } catch(e) {}
+        const myNick = state.nickname || '플레이어';
+        const mine = Array.isArray(fRank) ? fRank.find(r => r.name === myNick) : null;
+        if (!mine) {
+          showToast('먼저 물고기를 1마리 낚아 보세요!');
+          return;
+        }
+        box.textContent = `🎣 [기으느 대어 기록]\n${myNick}: ${mine.emoji} ${mine.fishName} ${mine.cm}cm!\n👇 나도 도전하기\nhttps://wukwuk8718-netizen.github.io/wukwuk8718-netizen.github.-1o/`;
+        box.style.display = box.style.display === 'none' ? 'block' : 'none';
+      });
     }
     if (document.getElementById('fishCanvasWrap')) {
       document.getElementById('fishCanvasWrap').addEventListener('pointerdown', (e) => {
