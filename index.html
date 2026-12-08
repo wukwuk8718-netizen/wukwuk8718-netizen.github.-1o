@@ -910,6 +910,53 @@
     </section>
   </div>
 
+  <!-- TAB 1.5: FISHING (낚시터) -->
+  <section id="tab-fish" class="tab-panel">
+    <div class="card canvas-card">
+      <div class="hud-row">
+        <div class="hud-stat">잡은 수 <span id="fishTotalCount">0</span>마리</div>
+        <div class="hud-stat">도감 <span id="fishDexCount">0</span>/8</div>
+        <div class="hud-stat" id="fishStatusLabel">대기 중</div>
+      </div>
+
+      <div class="canvas-wrap" id="fishCanvasWrap" style="touch-action:manipulation;">
+        <canvas id="fishCanvas" width="640" height="360"></canvas>
+      </div>
+
+      <div id="fishResultBanner" style="display:none; margin-top:10px; padding:10px 14px; border-radius:14px; background:var(--accent-soft); border:1px solid var(--border); font-weight:700; font-size:14px; text-align:center;"></div>
+
+      <div class="jump-controls" style="margin-top:10px;">
+        <button class="btn btn-primary" id="fishActionBtn" type="button">🎣 찌 던지기!</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>🎰 행운의 코인 룰렛</span>
+        <span style="font-size:12px; color:var(--text-muted);" id="rouletteBalanceLabel">보유 100코인</span>
+      </div>
+      <div style="display:flex; flex-direction:column; align-items:center; gap:12px;">
+        <div style="position:relative; width:240px; height:240px;">
+          <div style="position:absolute; top:-8px; left:50%; transform:translateX(-50%); z-index:5; font-size:22px; line-height:1;">🔻</div>
+          <canvas id="rouletteCanvas" width="280" height="280" style="width:240px; height:240px; display:block;"></canvas>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:center;" id="betChips">
+          <button class="btn btn-small btn-outline bet-chip active" data-bet="10" type="button">10🪙</button>
+          <button class="btn btn-small btn-outline bet-chip" data-bet="30" type="button">30🪙</button>
+          <button class="btn btn-small btn-outline bet-chip" data-bet="50" type="button">50🪙</button>
+          <button class="btn btn-small btn-outline bet-chip" data-bet="100" type="button">100🪙</button>
+        </div>
+        <div id="rouletteResult" style="font-size:13px; font-weight:700; min-height:20px; text-align:center;">코인을 걸고 돌려 보세요!</div>
+        <button class="btn btn-gold" id="spinRouletteBtn" type="button" style="max-width:240px;">🎰 10코인 걸고 돌리기!</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>🐟 동해 바다 물고기 도감</span></div>
+      <div class="badge-grid" id="fishDexGrid"></div>
+    </div>
+  </section>
+
   <!-- First-visit Nickname Modal -->
   <div id="nickModal" style="display:none; position:fixed; inset:0; z-index:200; background:rgba(15,23,42,0.72); backdrop-filter:blur(6px); align-items:center; justify-content:center; padding:20px;">
     <div class="card" style="width:100%; max-width:340px; margin:0; text-align:center; padding:22px 18px;">
@@ -927,6 +974,10 @@
       <button class="nav-btn active" data-tab="run" onclick="switchTab('run')">
         <span class="nav-emoji">🏃</span>
         <span>달리기</span>
+      </button>
+      <button class="nav-btn" data-tab="fish" onclick="switchTab('fish')">
+        <span class="nav-emoji">🎣</span>
+        <span>낚시·룰렛</span>
       </button>
       <button class="nav-btn" data-tab="now" onclick="switchTab('now')">
         <span class="nav-emoji">🌱</span>
@@ -1016,7 +1067,8 @@
         claimedIds,
         sound: (localStorage.getItem('rungo_sound') || 'on') === 'on',
         faceImgData: localStorage.getItem('rungo_face_img') || '',
-        ranking: readJson('rungo_ranking', [])
+        ranking: readJson('rungo_ranking', []),
+        fishCaught: readJson('rungo_fish_caught', {})
       };
     }
 
@@ -1091,6 +1143,7 @@
     function renderAll() {
       document.getElementById('hdrCoins').textContent = state.coins;
       document.getElementById('hdrBest').textContent = `${state.bestDist}m`;
+      if (typeof updateBetUI === 'function') updateBetUI();
 
       // Profile / Now
       const lv = getLevel(state.xp);
@@ -1403,7 +1456,7 @@
         'rungo_total_runs', 'rungo_skin', 'rungo_theme', 'rungo_owned_skins',
         'rungo_owned_themes', 'rungo_shield_count', 'rungo_magnet_count',
         'rungo_today_date', 'rungo_today_dist', 'rungo_today_coins',
-        'rungo_today_runs', 'rungo_missions_claimed', 'rungo_face_img', 'rungo_ranking'
+        'rungo_today_runs', 'rungo_missions_claimed', 'rungo_face_img', 'rungo_ranking', 'rungo_fish_caught'
       ];
       keys.forEach(k => localStorage.removeItem(k));
       state = loadState();
@@ -2142,6 +2195,375 @@
         }
       });
     }
+
+    // ---------- Fishing Mini-Game ----------
+    const FISH_SPECIES = [
+      { id: 'mackerel', emoji: '🐟', name: '고등어', grade: '흔함', coins: 15, xp: 12, weight: 32 },
+      { id: 'squid', emoji: '🦑', name: '동해 오징어', grade: '흔함', coins: 22, xp: 16, weight: 24 },
+      { id: 'puffer', emoji: '🐡', name: '복어', grade: '보통', coins: 30, xp: 22, weight: 16 },
+      { id: 'crab', emoji: '🦀', name: '강릉 홍게', grade: '보통', coins: 45, xp: 30, weight: 12 },
+      { id: 'octopus', emoji: '🐙', name: '대왕 문어', grade: '희귀', coins: 65, xp: 45, weight: 8 },
+      { id: 'bream', emoji: '🐠', name: '황금 도미', grade: '희귀', coins: 100, xp: 70, weight: 4.5 },
+      { id: 'shark', emoji: '🦈', name: '아기 상어', grade: '영웅', coins: 150, xp: 100, weight: 2.5 },
+      { id: 'whale', emoji: '🐋', name: '전설의 흰고래', grade: '전설', coins: 300, xp: 200, weight: 1.0 }
+    ];
+
+    const fishCanvas = document.getElementById('fishCanvas');
+    const fctx = fishCanvas ? fishCanvas.getContext('2d') : null;
+    const fishActionBtn = document.getElementById('fishActionBtn');
+    const fishStatusLabel = document.getElementById('fishStatusLabel');
+    const fishResultBanner = document.getElementById('fishResultBanner');
+    let fishPhase = 'idle'; // idle | waiting | bite
+    let fishWaitTimer = null;
+    let fishMissTimer = null;
+    let fishAnimT = 0;
+
+    function pickFish() {
+      const total = FISH_SPECIES.reduce((acc, f) => acc + f.weight, 0);
+      let r = Math.random() * total;
+      for (const f of FISH_SPECIES) {
+        r -= f.weight;
+        if (r <= 0) return f;
+      }
+      return FISH_SPECIES[0];
+    }
+
+    function renderFishDex() {
+      const caught = state.fishCaught || {};
+      const totalCount = Object.values(caught).reduce((a, b) => a + (Number(b) || 0), 0);
+      const uniqueCount = FISH_SPECIES.filter(f => (caught[f.id] || 0) > 0).length;
+      const totEl = document.getElementById('fishTotalCount');
+      const dexEl = document.getElementById('fishDexCount');
+      if (totEl) totEl.textContent = String(totalCount);
+      if (dexEl) dexEl.textContent = String(uniqueCount);
+
+      const grid = document.getElementById('fishDexGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      FISH_SPECIES.forEach(f => {
+        const cnt = caught[f.id] || 0;
+        const card = document.createElement('div');
+        card.className = `badge-card ${cnt > 0 ? 'unlocked' : ''}`;
+        const icon = document.createElement('div');
+        icon.className = 'badge-icon';
+        icon.textContent = cnt > 0 ? f.emoji : '❓';
+        const title = document.createElement('div');
+        title.className = 'badge-title';
+        title.textContent = cnt > 0 ? f.name : '???';
+        const desc = document.createElement('div');
+        desc.className = 'badge-desc';
+        desc.textContent = cnt > 0 ? `${f.grade} · ${cnt}마리 (🪙${f.coins})` : `${f.grade} · 미발견`;
+        card.appendChild(icon);
+        card.appendChild(title);
+        card.appendChild(desc);
+        grid.appendChild(card);
+      });
+    }
+
+    function drawFishScene() {
+      if (!fctx) return;
+      fishAnimT += 0.06;
+      const W = fishCanvas.width;
+      const H = fishCanvas.height;
+
+      // Sky
+      const sky = fctx.createLinearGradient(0, 0, 0, H * 0.45);
+      sky.addColorStop(0, '#60a5fa');
+      sky.addColorStop(1, '#bae6fd');
+      fctx.fillStyle = sky;
+      fctx.fillRect(0, 0, W, H * 0.45);
+
+      // Sun
+      fctx.fillStyle = 'rgba(254, 240, 138, 0.9)';
+      fctx.beginPath();
+      fctx.arc(W - 80, 62, 32, 0, Math.PI * 2);
+      fctx.fill();
+
+      // Sea
+      const waterY = H * 0.44;
+      const sea = fctx.createLinearGradient(0, waterY, 0, H);
+      sea.addColorStop(0, '#0ea5e9');
+      sea.addColorStop(1, '#0369a1');
+      fctx.fillStyle = sea;
+      fctx.fillRect(0, waterY, W, H - waterY);
+
+      // Waves
+      fctx.strokeStyle = 'rgba(255,255,255,0.35)';
+      fctx.lineWidth = 3;
+      for (let row = 0; row < 3; row++) {
+        fctx.beginPath();
+        const baseY = waterY + 28 + row * 48;
+        for (let x = 0; x <= W; x += 24) {
+          const y = baseY + Math.sin(x * 0.025 + fishAnimT + row) * 5;
+          if (x === 0) fctx.moveTo(x, y);
+          else fctx.lineTo(x, y);
+        }
+        fctx.stroke();
+      }
+
+      // Fishing rod from left
+      fctx.strokeStyle = '#78350f';
+      fctx.lineWidth = 6;
+      fctx.beginPath();
+      fctx.moveTo(20, H - 10);
+      fctx.quadraticCurveTo(130, 80, 270, 95);
+      fctx.stroke();
+
+      if (fishPhase !== 'idle') {
+        const bobX = W * 0.56;
+        const bobBounce = fishPhase === 'bite'
+          ? Math.sin(fishAnimT * 6) * 10 + 8
+          : Math.sin(fishAnimT * 1.6) * 3;
+        const bobY = waterY + 12 + bobBounce;
+
+        // Line
+        fctx.strokeStyle = 'rgba(255,255,255,0.85)';
+        fctx.lineWidth = 2;
+        fctx.beginPath();
+        fctx.moveTo(270, 95);
+        fctx.lineTo(bobX, bobY);
+        fctx.stroke();
+
+        // Ripples
+        if (fishPhase === 'bite') {
+          fctx.strokeStyle = '#fef08a';
+          fctx.lineWidth = 3;
+          const r1 = 16 + ((fishAnimT * 18) % 28);
+          fctx.beginPath();
+          fctx.ellipse(bobX, waterY + 14, r1 * 1.4, r1 * 0.45, 0, 0, Math.PI * 2);
+          fctx.stroke();
+        }
+
+        // Bobber
+        fctx.fillStyle = '#ef4444';
+        fctx.beginPath();
+        fctx.arc(bobX, bobY - 4, 11, Math.PI, 0);
+        fctx.fill();
+        fctx.fillStyle = '#ffffff';
+        fctx.beginPath();
+        fctx.arc(bobX, bobY - 4, 11, 0, Math.PI);
+        fctx.fill();
+
+        if (fishPhase === 'bite') {
+          fctx.fillStyle = '#fef08a';
+          fctx.font = 'bold 28px Pretendard, sans-serif';
+          fctx.textAlign = 'center';
+          fctx.fillText('❗ 입질 왔다!!', bobX, waterY - 26);
+        }
+      }
+
+      requestAnimationFrame(drawFishScene);
+    }
+
+    function handleFishTap() {
+      if (fishPhase === 'idle') {
+        fishPhase = 'waiting';
+        fishStatusLabel.textContent = '기다리는 중...';
+        fishActionBtn.textContent = '🌊 찌를 지켜보는 중...';
+        fishActionBtn.style.background = '';
+        if (fishResultBanner) fishResultBanner.style.display = 'none';
+        playTone(460, 0.08);
+        const delay = 1200 + Math.random() * 2000;
+        fishWaitTimer = setTimeout(() => {
+          fishPhase = 'bite';
+          fishStatusLabel.textContent = '⚡ 입질!!';
+          fishActionBtn.textContent = '⚡ 지금 당기기!!';
+          fishActionBtn.style.background = '#f59e0b';
+          playTone(880, 0.12, 'triangle');
+          fishMissTimer = setTimeout(() => {
+            if (fishPhase === 'bite') {
+              fishPhase = 'idle';
+              fishStatusLabel.textContent = '놓쳤어요';
+              fishActionBtn.textContent = '🎣 다시 찌 던지기!';
+              fishActionBtn.style.background = '';
+              showToast('앗, 물고기가 도망갔어요!');
+            }
+          }, 1650);
+        }, delay);
+      } else if (fishPhase === 'waiting') {
+        clearTimeout(fishWaitTimer);
+        fishPhase = 'idle';
+        fishStatusLabel.textContent = '성급했어요';
+        fishActionBtn.textContent = '🎣 다시 찌 던지기!';
+        showToast('입질이 온 뒤에 눌러야 해요!');
+      } else if (fishPhase === 'bite') {
+        clearTimeout(fishMissTimer);
+        fishPhase = 'idle';
+        fishActionBtn.style.background = '';
+        fishActionBtn.textContent = '🎣 또 낚시하기!';
+        const caughtFish = pickFish();
+        state.coins += caughtFish.coins;
+        state.xp += caughtFish.xp;
+        state.fishCaught[caughtFish.id] = (state.fishCaught[caughtFish.id] || 0) + 1;
+        localStorage.setItem('rungo_coins', String(state.coins));
+        localStorage.setItem('rungo_xp', String(state.xp));
+        localStorage.setItem('rungo_fish_caught', JSON.stringify(state.fishCaught));
+        fishStatusLabel.textContent = `${caughtFish.emoji} ${caughtFish.name}!`;
+        if (fishResultBanner) {
+          fishResultBanner.textContent = `🎉 [${caughtFish.grade}] ${caughtFish.emoji} ${caughtFish.name} 낚시 성공! (+🪙${caughtFish.coins} / +⚡${caughtFish.xp}XP)`;
+          fishResultBanner.style.display = 'block';
+        }
+        playTone(1040, 0.14);
+        renderAll();
+        renderFishDex();
+      }
+    }
+
+    if (fishActionBtn) {
+      fishActionBtn.addEventListener('click', handleFishTap);
+    }
+    if (document.getElementById('fishCanvasWrap')) {
+      document.getElementById('fishCanvasWrap').addEventListener('pointerdown', (e) => {
+        if (fishPhase === 'bite') {
+          e.preventDefault();
+          handleFishTap();
+        }
+      });
+    }
+    renderFishDex();
+    drawFishScene();
+
+    // ---------- Lucky Coin Roulette ----------
+    const ROULETTE_SLICES = [
+      { label: '💥 꽝', mult: 0, color: '#64748b' },
+      { label: '✨ 1.5배', mult: 1.5, color: '#38bdf8' },
+      { label: '🪙 0.5배', mult: 0.5, color: '#94a3b8' },
+      { label: '🔥 2배', mult: 2, color: '#f97316' },
+      { label: '💥 꽝', mult: 0, color: '#475569' },
+      { label: '💎 3배', mult: 3, color: '#a855f7' },
+      { label: '🪙 1배', mult: 1, color: '#22c55e' },
+      { label: '👑 5배!', mult: 5, color: '#eab308' }
+    ];
+    const rCanvas = document.getElementById('rouletteCanvas');
+    const rctx = rCanvas ? rCanvas.getContext('2d') : null;
+    const spinBtn = document.getElementById('spinRouletteBtn');
+    const rouletteResultEl = document.getElementById('rouletteResult');
+    const rouletteBalEl = document.getElementById('rouletteBalanceLabel');
+    let currentBet = 10;
+    let rouletteAngle = 0;
+    let rouletteSpinning = false;
+
+    function drawRoulette(angle) {
+      if (!rctx) return;
+      const cx = 140, cy = 140, rad = 132;
+      const n = ROULETTE_SLICES.length;
+      const arc = (Math.PI * 2) / n;
+      rctx.clearRect(0, 0, 280, 280);
+      rctx.save();
+      rctx.translate(cx, cy);
+      rctx.rotate(angle);
+      for (let i = 0; i < n; i++) {
+        const start = i * arc - Math.PI / 2;
+        const end = start + arc;
+        rctx.fillStyle = ROULETTE_SLICES[i].color;
+        rctx.beginPath();
+        rctx.moveTo(0, 0);
+        rctx.arc(0, 0, rad, start, end);
+        rctx.closePath();
+        rctx.fill();
+        rctx.strokeStyle = '#ffffff';
+        rctx.lineWidth = 2.5;
+        rctx.stroke();
+
+        rctx.save();
+        rctx.rotate(start + arc / 2);
+        rctx.fillStyle = '#ffffff';
+        rctx.font = 'bold 14px Pretendard, sans-serif';
+        rctx.textAlign = 'center';
+        rctx.textBaseline = 'middle';
+        rctx.fillText(ROULETTE_SLICES[i].label, rad * 0.64, 0);
+        rctx.restore();
+      }
+      rctx.fillStyle = '#ffffff';
+      rctx.beginPath();
+      rctx.arc(0, 0, 22, 0, Math.PI * 2);
+      rctx.fill();
+      rctx.fillStyle = '#1f2937';
+      rctx.font = 'bold 12px Pretendard, sans-serif';
+      rctx.textAlign = 'center';
+      rctx.textBaseline = 'middle';
+      rctx.fillText('GO', 0, 1);
+      rctx.restore();
+    }
+
+    function updateBetUI() {
+      if (rouletteBalEl) rouletteBalEl.textContent = `보유 ${state.coins}코인`;
+      if (spinBtn && !rouletteSpinning) spinBtn.textContent = `🎰 ${currentBet}코인 걸고 돌리기!`;
+      document.querySelectorAll('.bet-chip').forEach(btn => {
+        const b = Number(btn.getAttribute('data-bet'));
+        btn.style.background = b === currentBet ? 'var(--accent-soft)' : '';
+        btn.style.borderColor = b === currentBet ? 'var(--accent)' : '';
+      });
+    }
+
+    document.querySelectorAll('.bet-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (rouletteSpinning) return;
+        currentBet = Number(btn.getAttribute('data-bet')) || 10;
+        updateBetUI();
+      });
+    });
+
+    if (spinBtn) {
+      spinBtn.addEventListener('click', () => {
+        if (rouletteSpinning) return;
+        if (state.coins < currentBet) {
+          showToast('코인이 부족해요!');
+          return;
+        }
+        rouletteSpinning = true;
+        state.coins -= currentBet;
+        localStorage.setItem('rungo_coins', String(state.coins));
+        renderAll();
+        updateBetUI();
+        spinBtn.textContent = '돌아가는 중...';
+        if (rouletteResultEl) rouletteResultEl.textContent = '두구두구... 행운을 빌어요!';
+        playTone(520, 0.08);
+
+        const n = ROULETTE_SLICES.length;
+        const sliceIdx = Math.floor(Math.random() * n);
+        const arc = (Math.PI * 2) / n;
+        // Target angle so sliceIdx lands at top (-PI/2)
+        const targetMod = (Math.PI * 2) - (sliceIdx * arc + arc / 2);
+        const spins = 5 + Math.floor(Math.random() * 3);
+        const startAngle = rouletteAngle;
+        const currentMod = ((startAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        const delta = spins * Math.PI * 2 + ((targetMod - currentMod + Math.PI * 2) % (Math.PI * 2));
+        const duration = 2600;
+        const startTime = performance.now();
+
+        function animSpin(now) {
+          const p = Math.min(1, (now - startTime) / duration);
+          const ease = 1 - Math.pow(1 - p, 3);
+          rouletteAngle = startAngle + delta * ease;
+          drawRoulette(rouletteAngle);
+          if (p < 1) {
+            requestAnimationFrame(animSpin);
+          } else {
+            rouletteSpinning = false;
+            const winSlice = ROULETTE_SLICES[sliceIdx];
+            const payout = Math.floor(currentBet * winSlice.mult);
+            state.coins += payout;
+            localStorage.setItem('rungo_coins', String(state.coins));
+            renderAll();
+            updateBetUI();
+            if (payout > currentBet) {
+              playTone(980, 0.16);
+              if (rouletteResultEl) rouletteResultEl.textContent = `🎉 ${winSlice.label} 당첨! +${payout}코인 획득!`;
+            } else if (payout > 0) {
+              playTone(620, 0.1);
+              if (rouletteResultEl) rouletteResultEl.textContent = `${winSlice.label} (${payout}코인 회수)`;
+            } else {
+              playTone(220, 0.16, 'sawtooth', 0.08);
+              if (rouletteResultEl) rouletteResultEl.textContent = `💥 꽝... 다음 판에 도전!`;
+            }
+          }
+        }
+        requestAnimationFrame(animSpin);
+      });
+    }
+    drawRoulette(0);
+    updateBetUI();
 
     // Init
     renderAll();
