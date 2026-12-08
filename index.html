@@ -2756,11 +2756,72 @@
         fctx.stroke();
       });
 
-      // Rod glowing tip
+      // Rod glowing tip + special rod impact effects
       fctx.fillStyle = curRod.tip;
       fctx.beginPath();
       fctx.arc(rodTipX, rodTipY, 6, 0, Math.PI * 2);
       fctx.fill();
+
+      if (curRod.id === 'wood') {
+        // Bamboo node rings
+        [0.28, 0.52, 0.76].forEach(t => {
+          const nx = (1 - t) * (1 - t) * handX + 2 * (1 - t) * t * ctrlX + t * t * rodTipX;
+          const ny = (1 - t) * (1 - t) * handY + 2 * (1 - t) * t * ctrlY + t * t * rodTipY;
+          fctx.fillStyle = '#fde68a';
+          fctx.beginPath(); fctx.arc(nx, ny, 3.2, 0, Math.PI * 2); fctx.fill();
+        });
+      } else if (curRod.id === 'carbon') {
+        // Lightning zig-zag sparks at rod tip & along shaft
+        fctx.save();
+        fctx.strokeStyle = Math.floor(fishAnimT * 6) % 2 === 0 ? '#fde047' : '#38bdf8';
+        fctx.lineWidth = 2.6;
+        const jx = Math.sin(fishAnimT * 11) * 4;
+        fctx.beginPath();
+        fctx.moveTo(rodTipX - 10, rodTipY - 12);
+        fctx.lineTo(rodTipX + 2 + jx, rodTipY - 4);
+        fctx.lineTo(rodTipX - 6 - jx, rodTipY + 2);
+        fctx.lineTo(rodTipX + 8, rodTipY + 12);
+        fctx.stroke();
+        // Second mini bolt on mid-rod
+        const mx = 0.25 * handX + 0.5 * ctrlX + 0.25 * rodTipX;
+        const my = 0.25 * handY + 0.5 * ctrlY + 0.25 * rodTipY;
+        fctx.beginPath();
+        fctx.moveTo(mx - 8, my - 10);
+        fctx.lineTo(mx + 4, my - 2);
+        fctx.lineTo(mx - 4, my + 4);
+        fctx.lineTo(mx + 7, my + 11);
+        fctx.stroke();
+        fctx.restore();
+      } else if (curRod.id === 'gold') {
+        // Golden shimmering sparkles
+        fctx.save();
+        for (let s = 0; s < 4; s++) {
+          const t = 0.3 + s * 0.22;
+          const sx = (1 - t) * (1 - t) * handX + 2 * (1 - t) * t * ctrlX + t * t * rodTipX + Math.sin(fishAnimT * 3 + s * 2) * 8;
+          const sy = (1 - t) * (1 - t) * handY + 2 * (1 - t) * t * ctrlY + t * t * rodTipY + Math.cos(fishAnimT * 3 + s * 2) * 8;
+          fctx.fillStyle = s % 2 === 0 ? '#fef08a' : '#ffffff';
+          fctx.font = 'bold 14px sans-serif';
+          fctx.fillText('✦', sx, sy);
+        }
+        fctx.restore();
+      } else if (curRod.id === 'plasma') {
+        // Neon cosmic aura + orbiting stars
+        fctx.save();
+        fctx.strokeStyle = 'rgba(244, 114, 182, 0.55)';
+        fctx.lineWidth = 14;
+        fctx.beginPath();
+        fctx.moveTo(handX, handY);
+        fctx.quadraticCurveTo(ctrlX, ctrlY, rodTipX, rodTipY);
+        fctx.stroke();
+        for (let s = 0; s < 3; s++) {
+          const ang = fishAnimT * 3 + s * (Math.PI * 2 / 3);
+          const ox = rodTipX + Math.cos(ang) * 16;
+          const oy = rodTipY + Math.sin(ang) * 16;
+          fctx.fillStyle = s % 2 === 0 ? '#22d3ee' : '#f472b6';
+          fctx.beginPath(); fctx.arc(ox, oy, 3.5, 0, Math.PI * 2); fctx.fill();
+        }
+        fctx.restore();
+      }
 
       // Bigger wooden boat hull in foreground
       fctx.fillStyle = '#b45309';
