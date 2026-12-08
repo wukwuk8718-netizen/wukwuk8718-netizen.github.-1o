@@ -1867,77 +1867,179 @@
 
       const cx = player.x + player.w / 2;
       const cy = player.y + player.h / 2;
-      const legSwing = player.jumps === 0 ? Math.sin(player.legPhase) * 6 : 5;
+      const onGround = player.y >= GROUND_Y - player.h - 2;
+      const legSwing = onGround ? Math.sin(player.legPhase) * 7 : 5;
+      const bob = onGround ? Math.abs(Math.cos(player.legPhase)) * -2.5 : 0;
+      const heightOffGround = Math.max(0, (GROUND_Y - player.h) - player.y);
+
+      // Ground drop shadow
+      const shadowScale = Math.max(0.45, 1 - heightOffGround / 220);
+      ctx.save();
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+      ctx.beginPath();
+      ctx.ellipse(cx, GROUND_Y + 3, 22 * shadowScale, 6 * shadowScale, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
 
       ctx.save();
-      ctx.translate(cx, cy);
+      ctx.translate(cx, cy + bob);
+      if (!onGround) ctx.rotate(Math.max(-0.18, Math.min(0.18, player.vy * 0.0003)));
 
-      // Legs
+      // Fluttering scarf / cape
+      const capeWave = Math.sin(player.legPhase * 1.4 + performance.now() * 0.008) * 5;
+      ctx.fillStyle = sk.accent;
+      ctx.beginPath();
+      ctx.moveTo(-10, -2);
+      ctx.quadraticCurveTo(-24, -4 + capeWave * 0.5, -32, 4 + capeWave);
+      ctx.quadraticCurveTo(-22, 12 + capeWave * 0.4, -8, 10);
+      ctx.closePath();
+      ctx.fill();
+
+      // Back leg & shoe
       ctx.fillStyle = sk.ear;
-      ctx.fillRect(-11, 14 + legSwing * 0.4, 8, 11);
-      ctx.fillRect(4, 14 - legSwing * 0.4, 8, 11);
+      ctx.beginPath();
+      ctx.roundRect(-10 - legSwing * 0.45, 13, 8, 12, 4);
+      ctx.fill();
+      ctx.fillStyle = '#1f2937';
+      ctx.beginPath();
+      ctx.ellipse(-5 - legSwing * 0.45, 25, 6.5, 3.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Front leg & shoe
+      ctx.fillStyle = sk.ear;
+      ctx.beginPath();
+      ctx.roundRect(2 + legSwing * 0.45, 13, 8, 12, 4);
+      ctx.fill();
+      ctx.fillStyle = '#1f2937';
+      ctx.beginPath();
+      ctx.ellipse(7 + legSwing * 0.45, 25, 6.5, 3.5, 0, 0, Math.PI * 2);
+      ctx.fill();
 
       if (customFaceImg && customFaceImg.complete && state.faceImgData) {
-        // Small runner body below face
+        // Cute runner torso
         ctx.fillStyle = sk.body;
         ctx.beginPath();
-        ctx.roundRect(-14, 2, 28, 16, 8);
-        ctx.fill();
-
-        // Circular face portrait
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(0, -12, 22, 0, Math.PI * 2);
-        ctx.closePath();
-        ctx.clip();
-        ctx.drawImage(customFaceImg, -22, -34, 44, 44);
-        ctx.restore();
-
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(0, -12, 22, 0, Math.PI * 2);
-        ctx.stroke();
-      } else {
-        // Body
-        ctx.fillStyle = sk.body;
-        ctx.beginPath();
-        ctx.roundRect(-18, -16, 36, 34, 14);
+        ctx.roundRect(-14, 1, 28, 16, 8);
         ctx.fill();
         ctx.strokeStyle = 'rgba(0,0,0,0.12)';
         ctx.lineWidth = 2;
         ctx.stroke();
 
-        // Ears / Horns
-        ctx.fillStyle = sk.ear;
+        // Circular face portrait
+        ctx.save();
         ctx.beginPath();
-        ctx.ellipse(-10, -20, 5, 9, -0.25, 0, Math.PI * 2);
-        ctx.ellipse(10, -20, 5, 9, 0.25, 0, Math.PI * 2);
+        ctx.arc(0, -14, 22, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+        ctx.drawImage(customFaceImg, -22, -36, 44, 44);
+        ctx.restore();
+
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, -14, 22, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Little gold crown on top
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.moveTo(-7, -34);
+        ctx.lineTo(-4, -42);
+        ctx.lineTo(0, -37);
+        ctx.lineTo(4, -42);
+        ctx.lineTo(7, -34);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        // Chibi torso
+        ctx.fillStyle = sk.body;
+        ctx.beginPath();
+        ctx.roundRect(-15, 0, 30, 18, 9);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(0,0,0,0.12)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Belly highlight
+        ctx.fillStyle = 'rgba(255,255,255,0.45)';
+        ctx.beginPath();
+        ctx.ellipse(2, 9, 8, 6, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Crown or Accent
+        // Big cute head
+        ctx.fillStyle = sk.body;
+        ctx.beginPath();
+        ctx.roundRect(-19, -24, 38, 30, 15);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(0,0,0,0.12)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Ears / Horns by skin
+        ctx.fillStyle = sk.ear;
+        if (sk.id === 'dragon') {
+          // Dragon horns
+          ctx.beginPath();
+          ctx.moveTo(-12, -22); ctx.lineTo(-16, -34); ctx.lineTo(-4, -24); ctx.closePath(); ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(4, -24); ctx.lineTo(14, -34); ctx.lineTo(12, -22); ctx.closePath(); ctx.fill();
+        } else if (sk.id === 'cat') {
+          // Pointy cat ears
+          ctx.beginPath();
+          ctx.moveTo(-16, -18); ctx.lineTo(-14, -33); ctx.lineTo(-4, -23); ctx.closePath(); ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(4, -23); ctx.lineTo(14, -33); ctx.lineTo(16, -18); ctx.closePath(); ctx.fill();
+        } else {
+          // Rounded animal ears
+          ctx.beginPath();
+          ctx.ellipse(-11, -26, 5.5, 9, -0.3, 0, Math.PI * 2);
+          ctx.ellipse(11, -26, 5.5, 9, 0.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Gold crown
         ctx.fillStyle = sk.accent;
         ctx.beginPath();
-        ctx.moveTo(-7, -18);
-        ctx.lineTo(-3, -27);
-        ctx.lineTo(0, -21);
-        ctx.lineTo(3, -27);
-        ctx.lineTo(7, -18);
+        ctx.moveTo(-7, -23);
+        ctx.lineTo(-3.5, -32);
+        ctx.lineTo(0, -26);
+        ctx.lineTo(3.5, -32);
+        ctx.lineTo(7, -23);
         ctx.closePath();
         ctx.fill();
 
-        // Eyes
-        ctx.fillStyle = '#1f2937';
+        // Sparkly anime eyes
+        ctx.fillStyle = '#111827';
         ctx.beginPath();
-        ctx.arc(6, -4, 3.2, 0, Math.PI * 2);
-        ctx.arc(-4, -4, 3.2, 0, Math.PI * 2);
+        ctx.ellipse(8, -10, 3.8, 4.5, 0, 0, Math.PI * 2);
+        ctx.ellipse(-4, -10, 3.8, 4.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(9.2, -11.5, 1.5, 0, Math.PI * 2);
+        ctx.arc(-2.8, -11.5, 1.5, 0, Math.PI * 2);
         ctx.fill();
 
-        // Blush
-        ctx.fillStyle = 'rgba(251, 113, 133, 0.55)';
+        // Rosy cheeks + cute smile
+        ctx.fillStyle = 'rgba(251, 113, 133, 0.6)';
         ctx.beginPath();
-        ctx.arc(10, 2, 3.5, 0, Math.PI * 2);
+        ctx.ellipse(12, -4, 4, 2.5, 0, 0, Math.PI * 2);
+        ctx.ellipse(-8, -4, 4, 2.5, 0, 0, Math.PI * 2);
         ctx.fill();
+        ctx.strokeStyle = '#374151';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(2, -5, 3, 0.15, Math.PI - 0.15);
+        ctx.stroke();
+
+        // Little swinging arm
+        ctx.fillStyle = sk.body;
+        ctx.beginPath();
+        ctx.roundRect(-2 - legSwing * 0.3, 5, 10, 6, 3);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(0,0,0,0.12)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
       }
 
       // Shield bubble
