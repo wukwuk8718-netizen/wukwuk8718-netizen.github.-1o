@@ -1,0 +1,2072 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>기으느</title>
+  <style>
+    :root {
+      --bg-sky: #e4f3ff;
+      --bg-cream: #fffdf6;
+      --surface: #ffffff;
+      --surface-soft: #f4f7ee;
+      --text: #1f2a1e;
+      --text-muted: #667565;
+      --border: #dfe8d5;
+      --accent: #84d838;
+      --accent-dark: #58a918;
+      --accent-soft: #eefbe0;
+      --gold: #f59e0b;
+      --gold-soft: #fef3c7;
+      --blue: #38bdf8;
+      --coral: #fb7185;
+      --shadow: 0 8px 24px rgba(31, 42, 30, 0.08);
+      --radius: 20px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-sky: #132230;
+        --bg-cream: #121814;
+        --surface: #1b241e;
+        --surface-soft: #243028;
+        --text: #eef5ec;
+        --text-muted: #9eb09d;
+        --border: #2e3d33;
+        --accent: #7ed321;
+        --accent-dark: #9be848;
+        --accent-soft: #223819;
+        --gold: #fbbf24;
+        --gold-soft: #3b2f13;
+        --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(180deg, var(--bg-sky) 0%, var(--bg-cream) 280px);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 16px calc(88px + env(safe-area-inset-bottom));
+      min-height: 100vh;
+    }
+
+    /* Top Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid var(--surface);
+      box-shadow: var(--shadow);
+      flex-shrink: 0;
+      background: var(--accent-soft);
+    }
+
+    .brand-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .brand-title {
+      font-family: 'Jua', 'Pretendard', sans-serif;
+      font-size: 21px;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .wallet-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-family: 'JetBrains Mono', 'Pretendard', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    .pill.gold {
+      background: var(--gold-soft);
+      border-color: rgba(245, 158, 11, 0.3);
+      color: var(--gold);
+    }
+
+    /* Tab Views */
+    .tab-panel {
+      display: none;
+      animation: fadeUp 0.2s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+      min-width: 0;
+    }
+
+    .card-title {
+      font-family: 'Jua', 'Pretendard', sans-serif;
+      font-size: 18px;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Hero Card */
+    .hero-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(135deg, var(--accent-soft) 0%, var(--surface) 65%);
+    }
+
+    .hero-art {
+      width: 84px;
+      height: 84px;
+      border-radius: 18px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 2px solid var(--surface);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+    }
+
+    .hero-art img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hero-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .hero-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .hero-name {
+      font-family: 'Jua', 'Pretendard', sans-serif;
+      font-size: 20px;
+    }
+
+    .lv-tag {
+      background: var(--accent);
+      color: #163006;
+      font-family: 'Jua', 'Pretendard', sans-serif;
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .xp-wrap {
+      margin-top: 8px;
+    }
+
+    .xp-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .progress-bar {
+      height: 10px;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #84d838, #4ade80);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Stat Grid */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 10px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    }
+
+    .stat-num {
+      font-family: 'JetBrains Mono', 'Jua', monospace;
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--accent-dark);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 14px;
+      padding: 11px 16px;
+      font-family: 'Jua', 'Pretendard', sans-serif;
+      font-size: 16px;
+      cursor: pointer;
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #9ce64b 0%, #75cc24 100%);
+      color: #163006;
+      box-shadow: 0 4px 0 #569e14;
+      width: 100%;
+    }
+
+    .btn-small {
+      padding: 7px 12px;
+      font-size: 13px;
+      border-radius: 10px;
+    }
+
+    .btn-outline {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #fff;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+      transform: none;
+    }
+
+    /* Missions */
+    .mission-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .mission-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .mission-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .mission-name {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .mission-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Game Stage */
+    .game-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 780px) {
+      .game-layout {
+        grid-template-columns: 1.55fr 1fr;
+        align-items: start;
+      }
+    }
+
+    .canvas-card {
+      padding: 12px;
+      overflow: hidden;
+    }
+
+    .hud-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hud-stat {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 700;
+      background: var(--surface-soft);
+      padding: 5px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      background: #bce6ff;
+      touch-action: manipulation;
+      user-select: none;
+    }
+
+    canvas#gameCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 10;
+    }
+
+    .canvas-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 25, 18, 0.56);
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      text-align: center;
+      color: #fff;
+    }
+
+    .canvas-overlay.hidden {
+      display: none;
+    }
+
+    .overlay-title {
+      font-family: 'Jua', 'Pretendard', sans-serif;
+      font-size: 26px;
+      margin: 0 0 6px;
+    }
+
+    .overlay-desc {
+      font-size: 14px;
+      opacity: 0.92;
+      margin: 0 0 14px;
+      line-height: 1.45;
+    }
+
+    .overlay-stats {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .overlay-chip {
+      background: rgba(255,255,255,0.16);
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .jump-controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+      align-items: center;
+    }
+
+    .booster-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .booster-chip {
+      flex: 1;
+      min-width: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .booster-chip.active {
+      border-color: var(--accent-dark);
+      background: var(--accent-soft);
+    }
+
+    /* Shop Grid */
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .shop-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .shop-card {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+    }
+
+    .shop-card.equipped {
+      border-color: var(--accent-dark);
+      background: var(--accent-soft);
+    }
+
+    .shop-preview {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 28px;
+    }
+
+    .shop-name {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .shop-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    /* Achievements */
+    .badge-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .badge-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .badge-item {
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      opacity: 0.55;
+      text-align: center;
+    }
+
+    .badge-item.unlocked {
+      opacity: 1;
+      background: var(--gold-soft);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .badge-icon {
+      font-size: 26px;
+      margin-bottom: 4px;
+    }
+
+    .badge-title {
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .badge-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+      display: flex;
+      justify-content: center;
+      z-index: 50;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.06);
+    }
+
+    .nav-inner {
+      width: 100%;
+      max-width: 640px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 4px;
+      border-radius: 12px;
+      font-family: 'Pretendard', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      font-weight: 700;
+    }
+
+    .nav-emoji {
+      font-size: 19px;
+      line-height: 1;
+    }
+
+    /* Input & Toast */
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .text-input {
+      flex: 1;
+      min-width: 0;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: #1f2a1e;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 100;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.22);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .confirm-box {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(251, 113, 133, 0.12);
+      border: 1px solid rgba(251, 113, 133, 0.35);
+      display: none;
+    }
+
+    .confirm-box.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-badge">
+          <img src="data:image/jpeg;base64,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" alt="기으느 마스코트" />
+        </div>
+        <div>
+          <div class="brand-title">기으느</div>
+          <div class="brand-sub">최고의 용기로 한계를 돌파하자!</div>
+        </div>
+      </div>
+      <div class="wallet-pills">
+        <div class="pill gold" title="보유 코인">🪙 <span id="hdrCoins">100</span></div>
+        <div class="pill" title="최고 거리">🏁 <span id="hdrBest">0m</span></div>
+      </div>
+    </header>
+
+    <!-- TAB 1: RUN (달리기) -->
+    <section id="tab-run" class="tab-panel active">
+      <div class="game-layout">
+        <div class="card canvas-card">
+          <div class="hud-row">
+            <div class="hud-stat">거리 <span id="hudDist">0</span>m</div>
+            <div class="hud-stat">이번 코인 <span id="hudCoins">0</span></div>
+            <div class="hud-stat">속도 <span id="hudSpeed">1.0</span>x</div>
+          </div>
+
+          <div class="canvas-wrap" id="canvasWrap">
+            <canvas id="gameCanvas" width="640" height="400"></canvas>
+
+            <div class="canvas-overlay" id="gameOverlay">
+              <h2 class="overlay-title" id="overlayTitle">모험을 시작할까요?</h2>
+              <p class="overlay-desc" id="overlayDesc">화면을 탭하거나 스페이스바를 눌러 점프!<br>공중에서 한 번 더 누르면 2단 점프가 돼요.</p>
+              <div class="overlay-stats hidden" id="overlayStats">
+                <div class="overlay-chip" id="resDist">🏁 0m</div>
+                <div class="overlay-chip" id="resCoins">🪙 +0</div>
+                <div class="overlay-chip" id="resXp">⚡ +0 XP</div>
+              </div>
+              <button class="btn btn-primary" id="startBtn" style="max-width: 220px;">달리기 시작! →</button>
+              <button class="btn btn-outline btn-small hidden" id="shareRunBtn" type="button" style="margin-top:8px;">📤 내 기록 공유하기</button>
+            </div>
+          </div>
+
+          <div class="jump-controls">
+            <button class="btn btn-primary" id="jumpBtn" type="button">점프! (2단 점프 가능)</button>
+          </div>
+
+          <div class="booster-row">
+            <button class="booster-chip" id="toggleShield" type="button">
+              <span>🛡️ 시작 쉴드</span>
+              <strong id="shieldCountLabel">보유 1개</strong>
+            </button>
+            <button class="booster-chip" id="toggleMagnet" type="button">
+              <span>🧲 코인 자석</span>
+              <strong id="magnetCountLabel">보유 0개</strong>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-title">
+              <span>⚡ 현재 장착</span>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-small btn-outline" id="uploadFaceBtn" type="button">📷 내 얼굴</button>
+                <button class="btn btn-small btn-outline" id="clearFaceBtn" type="button" style="display:none;">얼굴 빼기</button>
+                <button class="btn btn-small btn-outline" onclick="switchTab('shop')">바꾸기</button>
+              </div>
+              <input type="file" id="faceFileInput" accept="image/*" style="display:none;" />
+            </div>
+            <div style="display:flex; gap:12px; align-items:center;">
+              <div class="shop-preview" id="equippedSkinIcon">🦌</div>
+              <div>
+                <div style="font-weight:700;" id="equippedSkinName">왕관 사슴이</div>
+                <div style="font-size:12px; color:var(--text-muted);" id="equippedThemeName">배경: 햇살 초원</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>🎯 오늘의 간단 미션</span></div>
+            <div id="quickMissions"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>🏆 랭킹 보드</span>
+              <button class="btn btn-small btn-outline" id="shareBestBtn" type="button">📤 내 기록 공유</button>
+            </div>
+            <div id="shareTextBox" style="display:none; margin-bottom:10px; padding:10px 12px; border-radius:12px; background:var(--surface-soft); border:1px solid var(--border); font-size:13px; white-space:pre-line; user-select:text; -webkit-user-select:text;"></div>
+            <div id="rankingList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: NOW (오늘) -->
+    <section id="tab-now" class="tab-panel">
+      <div class="card hero-card">
+        <div class="hero-art">
+          <img src="data:image/jpeg;base64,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" alt="캐릭터" />
+        </div>
+        <div class="hero-info">
+          <div class="hero-name-row">
+            <span class="hero-name" id="profileName">김수민</span>
+            <span class="lv-tag" id="profileLv">Lv.1</span>
+          </div>
+          <div class="xp-wrap">
+            <div class="xp-labels">
+              <span>다음 레벨까지</span>
+              <span id="xpText">0 / 100 XP</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="xpFill" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="stat-num" id="statBest">0m</div>
+          <div class="stat-label">최고 기록</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statTodayDist">0m</div>
+          <div class="stat-label">오늘 달린 거리</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statTotalRuns">0회</div>
+          <div class="stat-label">총 모험 횟수</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🏆 오늘의 미션 보상</span>
+          <span style="font-size:12px; color:var(--text-muted);" id="todayRunBadge">오늘 0회 완주</span>
+        </div>
+        <div id="missionList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SHOP (상점) -->
+    <section id="tab-shop" class="tab-panel">
+      <div class="card">
+        <div class="card-title"><span>🐾 러너 캐릭터</span></div>
+        <div class="shop-grid" id="skinShop"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>🏞️ 달리기 트랙 배경</span></div>
+        <div class="shop-grid" id="themeShop"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>🎒 부스터 아이템</span></div>
+        <div class="shop-grid" id="itemShop"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ETC (도감 & 설정) -->
+    <section id="tab-etc" class="tab-panel">
+      <div class="card">
+        <div class="card-title"><span>🎖️ 업적 도감</span></div>
+        <div class="badge-grid" id="badgeGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>⚙️ 닉네임 및 설정</span></div>
+        <div style="font-size:13px; color:var(--text-muted);">모험가 닉네임</div>
+        <div class="input-row">
+          <input type="text" id="nicknameInput" class="text-input" maxlength="12" placeholder="닉네임 입력" />
+          <button class="btn btn-small btn-primary" style="width:auto;" id="saveNickBtn" type="button">저장</button>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
+          <div>
+            <div style="font-weight:700; font-size:14px;">🔊 효과음</div>
+            <div style="font-size:12px; color:var(--text-muted);">점프·코인 소리 켜기/끄기</div>
+          </div>
+          <button class="btn btn-small btn-outline" id="soundToggleBtn" type="button">켜짐</button>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; padding-top:14px; border-top:1px solid var(--border);">
+          <div>
+            <div style="font-weight:700; font-size:14px;">🔄 기록 초기화</div>
+            <div style="font-size:12px; color:var(--text-muted);">모든 코인과 기록을 처음으로 되돌려요</div>
+          </div>
+          <button class="btn btn-small btn-outline" id="askResetBtn" type="button" style="color:var(--coral);">초기화</button>
+        </div>
+
+        <div class="confirm-box" id="resetConfirmBox">
+          <div style="font-size:13px; font-weight:700; margin-bottom:8px;">정말 모든 기록과 스킨을 초기화할까요?</div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-small btn-outline" id="cancelResetBtn" type="button">취소</button>
+            <button class="btn btn-small" id="confirmResetBtn" type="button" style="background:var(--coral); color:#fff;">네, 초기화할게요</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <div class="nav-inner">
+      <button class="nav-btn active" data-tab="run" onclick="switchTab('run')">
+        <span class="nav-emoji">🏃</span>
+        <span>달리기</span>
+      </button>
+      <button class="nav-btn" data-tab="now" onclick="switchTab('now')">
+        <span class="nav-emoji">🌱</span>
+        <span>오늘</span>
+      </button>
+      <button class="nav-btn" data-tab="shop" onclick="switchTab('shop')">
+        <span class="nav-emoji">🛍️</span>
+        <span>상점</span>
+      </button>
+      <button class="nav-btn" data-tab="etc" onclick="switchTab('etc')">
+        <span class="nav-emoji">🏅</span>
+        <span>도감</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    // ---------- Data Definitions ----------
+    const SKINS = [
+      { id: 'deer', name: '왕관 사슴이', emoji: '🦌', price: 0, desc: '기본 러너! 반짝이는 금관 착용', body: '#fff8f0', ear: '#e6c29f', accent: '#f59e0b' },
+      { id: 'dragon', name: '꼬마 드래곤', emoji: '🐲', price: 30, desc: '불꽃 날개로 힘차게 달려요', body: '#ef4444', ear: '#fbbf24', accent: '#fde047' },
+      { id: 'cheetah', name: '번개 치타', emoji: '🐆', price: 60, desc: '날렵한 황금빛 질주 본능', body: '#fbbf24', ear: '#78350f', accent: '#38bdf8' },
+      { id: 'cat', name: '우주 고양이', emoji: '🐱', price: 100, desc: '보라빛 헬멧을 쓴 냥이', body: '#c4b5fd', ear: '#7c3aed', accent: '#34d399' }
+    ];
+
+    const THEMES = [
+      { id: 'meadow', name: '햇살 초원', emoji: '🌿', price: 0, desc: '상쾌한 초록 언덕 트랙', skyTop: '#9bd8ff', skyBot: '#e8f7ff', hill: '#7cd04f', ground: '#56ab2f', groundLine: '#3d821c' },
+      { id: 'beach', name: '강릉 노을 바다', emoji: '🌊', price: 150, desc: '노을 지는 동해 해변길', skyTop: '#fb923c', skyBot: '#fef08a', hill: '#38bdf8', ground: '#fde68a', groundLine: '#d97706' },
+      { id: 'night', name: '별빛 나이트', emoji: '🌙', price: 300, desc: '반짝이는 밤하늘 러닝', skyTop: '#0f172a', skyBot: '#312e81', hill: '#1e293b', ground: '#334155', groundLine: '#818cf8' }
+    ];
+
+    const MISSIONS = [
+      { id: 'run1', title: '가벼운 몸풀기', desc: '오늘 달리기 1회 완주하기', check: s => s.todayRuns >= 1, rewardCoins: 30, rewardXp: 25 },
+      { id: 'dist200', title: '초원 질주', desc: '오늘 누적 200m 달리기', check: s => s.todayDist >= 200, rewardCoins: 50, rewardXp: 40 },
+      { id: 'best300', title: '한계 돌파!', desc: '한 번에 300m 이상 달리기', check: s => s.bestDist >= 300, rewardCoins: 80, rewardXp: 60 },
+      { id: 'coins50', title: '별빛 수집가', desc: '오늘 코인 40개 모으기', check: s => s.todayCoins >= 40, rewardCoins: 60, rewardXp: 45 }
+    ];
+
+    const BADGES = [
+      { id: 'first', icon: '👟', title: '첫 발걸음', desc: '모험 1회 완주', check: s => s.totalRuns >= 1 },
+      { id: 'd300', icon: '🔥', title: '한계 돌파', desc: '최고 기록 300m', check: s => s.bestDist >= 300 },
+      { id: 'd700', icon: '🚀', title: '질주 본능', desc: '최고 기록 700m', check: s => s.bestDist >= 700 },
+      { id: 'lv3', icon: '⭐', title: '성장하는 러너', desc: '레벨 3 달성', check: s => getLevel(s.xp).level >= 3 },
+      { id: 'skins', icon: '🎨', title: '컬렉터', desc: '캐릭터 2개 이상 보유', check: s => s.ownedSkins.length >= 2 },
+      { id: 'rich', icon: '🪙', title: '황금 주머니', desc: '누적 500코인 이상 보유', check: s => s.coins >= 500 }
+    ];
+
+    // ---------- LocalStorage Helpers ----------
+    function todayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+
+    function readJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function loadState() {
+      const today = todayStr();
+      const savedDate = localStorage.getItem('rungo_today_date') || today;
+      const isSameDay = savedDate === today;
+
+      const claimedObj = readJson('rungo_missions_claimed', { date: today, ids: [] });
+      const claimedIds = claimedObj.date === today ? claimedObj.ids : [];
+
+      return {
+        nickname: localStorage.getItem('rungo_nickname') || '플레이어',
+        coins: parseInt(localStorage.getItem('rungo_coins') ?? '100', 10),
+        xp: parseInt(localStorage.getItem('rungo_xp') ?? '0', 10),
+        bestDist: parseInt(localStorage.getItem('rungo_best_dist') ?? '0', 10),
+        totalRuns: parseInt(localStorage.getItem('rungo_total_runs') ?? '0', 10),
+        skin: localStorage.getItem('rungo_skin') || 'deer',
+        theme: localStorage.getItem('rungo_theme') || 'meadow',
+        ownedSkins: readJson('rungo_owned_skins', ['deer']),
+        ownedThemes: readJson('rungo_owned_themes', ['meadow']),
+        shieldCount: parseInt(localStorage.getItem('rungo_shield_count') ?? '1', 10),
+        magnetCount: parseInt(localStorage.getItem('rungo_magnet_count') ?? '0', 10),
+        todayDate: today,
+        todayDist: isSameDay ? parseInt(localStorage.getItem('rungo_today_dist') ?? '0', 10) : 0,
+        todayCoins: isSameDay ? parseInt(localStorage.getItem('rungo_today_coins') ?? '0', 10) : 0,
+        todayRuns: isSameDay ? parseInt(localStorage.getItem('rungo_today_runs') ?? '0', 10) : 0,
+        claimedIds,
+        sound: (localStorage.getItem('rungo_sound') || 'on') === 'on',
+        faceImgData: localStorage.getItem('rungo_face_img') || '',
+        ranking: readJson('rungo_ranking', [])
+      };
+    }
+
+    let state = loadState();
+    let lastRunDist = 0;
+    let customFaceImg = null;
+    function syncCustomFaceImg() {
+      if (state.faceImgData) {
+        const img = new Image();
+        img.onload = () => { if (!gameRunning) drawIdleFrame(); };
+        img.src = state.faceImgData;
+        customFaceImg = img;
+      } else {
+        customFaceImg = null;
+      }
+    }
+    syncCustomFaceImg();
+    let useShieldThisRun = false;
+    let useMagnetThisRun = false;
+
+    function getLevel(xp) {
+      let level = 1;
+      let need = 100;
+      let rem = xp;
+      while (rem >= need) {
+        rem -= need;
+        level++;
+        need = Math.round(need * 1.25);
+      }
+      return { level, curXp: rem, needXp: need };
+    }
+
+    // ---------- Sound (Safe AudioContext) ----------
+    let audioCtx = null;
+    function playTone(freq, dur, type = 'sine', vol = 0.08) {
+      if (!state.sound) return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      try {
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    // ---------- UI Rendering ----------
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`tab-${tabId}`).classList.add('active');
+      document.querySelector(`.nav-btn[data-tab="${tabId}"]`).classList.add('active');
+      renderAll();
+    }
+
+    function renderAll() {
+      document.getElementById('hdrCoins').textContent = state.coins;
+      document.getElementById('hdrBest').textContent = `${state.bestDist}m`;
+
+      // Profile / Now
+      const lv = getLevel(state.xp);
+      document.getElementById('profileName').textContent = state.nickname;
+      document.getElementById('profileLv').textContent = `Lv.${lv.level}`;
+      document.getElementById('xpText').textContent = `${lv.curXp} / ${lv.needXp} XP`;
+      document.getElementById('xpFill').style.width = `${Math.min(100, Math.round((lv.curXp / lv.needXp) * 100))}%`;
+
+      document.getElementById('statBest').textContent = `${state.bestDist}m`;
+      document.getElementById('statTodayDist').textContent = `${state.todayDist}m`;
+      document.getElementById('statTotalRuns').textContent = `${state.totalRuns}회`;
+      document.getElementById('todayRunBadge').textContent = `오늘 ${state.todayRuns}회 완주`;
+
+      // Equipped info
+      const curSkin = SKINS.find(s => s.id === state.skin) || SKINS[0];
+      const curTheme = THEMES.find(t => t.id === state.theme) || THEMES[0];
+      const eqIconEl = document.getElementById('equippedSkinIcon');
+      const clearFaceBtn = document.getElementById('clearFaceBtn');
+      if (state.faceImgData) {
+        eqIconEl.innerHTML = `<img src="${state.faceImgData}" alt="내 얼굴" style="width:100%;height:100%;object-fit:cover;border-radius:12px;" />`;
+        document.getElementById('equippedSkinName').textContent = `${state.nickname} (내 얼굴)`;
+        if (clearFaceBtn) clearFaceBtn.style.display = '';
+      } else {
+        eqIconEl.textContent = curSkin.emoji;
+        document.getElementById('equippedSkinName').textContent = curSkin.name;
+        if (clearFaceBtn) clearFaceBtn.style.display = 'none';
+      }
+      document.getElementById('equippedThemeName').textContent = `배경: ${curTheme.name}`;
+
+      // Boosters
+      document.getElementById('shieldCountLabel').textContent = `보유 ${state.shieldCount}개`;
+      document.getElementById('magnetCountLabel').textContent = `보유 ${state.magnetCount}개`;
+      document.getElementById('toggleShield').classList.toggle('active', useShieldThisRun);
+      document.getElementById('toggleMagnet').classList.toggle('active', useMagnetThisRun);
+
+      // Missions
+      const renderMissionHtml = (m) => {
+        const done = m.check(state);
+        const claimed = state.claimedIds.includes(m.id);
+        let btnHtml = '';
+        if (claimed) {
+          btnHtml = `<button class="btn btn-small btn-outline" disabled>완료 ✓</button>`;
+        } else if (done) {
+          btnHtml = `<button class="btn btn-small btn-gold" onclick="claimMission('${m.id}')">받기 +${m.rewardCoins}🪙</button>`;
+        } else {
+          btnHtml = `<button class="btn btn-small btn-outline" disabled>진행중</button>`;
+        }
+        return `
+          <div class="mission-item">
+            <div class="mission-info">
+              <div class="mission-name">${m.title}</div>
+              <div class="mission-sub">${m.desc} · 보상 🪙${m.rewardCoins} / ⚡${m.rewardXp}XP</div>
+            </div>
+            ${btnHtml}
+          </div>
+        `;
+      };
+      document.getElementById('missionList').innerHTML = MISSIONS.map(renderMissionHtml).join('');
+      document.getElementById('quickMissions').innerHTML = MISSIONS.slice(0, 2).map(renderMissionHtml).join('');
+
+      // Ranking Board (safe textContent rendering)
+      const rankWrap = document.getElementById('rankingList');
+      if (rankWrap) {
+        rankWrap.innerHTML = '';
+        const list = Array.isArray(state.ranking) ? state.ranking : [];
+        if (list.length === 0) {
+          const empty = document.createElement('div');
+          empty.style.fontSize = '13px';
+          empty.style.color = 'var(--text-muted)';
+          empty.textContent = '아직 등록된 기록이 없어요. 첫 기록을 세워 보세요!';
+          rankWrap.appendChild(empty);
+        } else {
+          list.slice(0, 10).forEach((entry, idx) => {
+            const row = document.createElement('div');
+            row.className = 'mission-item';
+            const left = document.createElement('div');
+            left.className = 'mission-info';
+            const title = document.createElement('div');
+            title.className = 'mission-name';
+            const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}위`;
+            title.textContent = `${medal} ${entry.name || '플레이어'}`;
+            const sub = document.createElement('div');
+            sub.className = 'mission-sub';
+            sub.textContent = `${entry.date || ''}${entry.coins ? ` · 🪙${entry.coins}` : ''}`;
+            left.appendChild(title);
+            left.appendChild(sub);
+
+            const score = document.createElement('div');
+            score.style.fontWeight = '800';
+            score.style.fontSize = '15px';
+            score.style.color = 'var(--accent-dark)';
+            score.textContent = `${entry.dist || 0}m`;
+
+            row.appendChild(left);
+            row.appendChild(score);
+            rankWrap.appendChild(row);
+          });
+        }
+      }
+
+      // Shop: Skins
+      document.getElementById('skinShop').innerHTML = SKINS.map(sk => {
+        const owned = state.ownedSkins.includes(sk.id);
+        const eq = state.skin === sk.id;
+        let btn = '';
+        if (eq) btn = `<button class="btn btn-small btn-outline" disabled>장착중</button>`;
+        else if (owned) btn = `<button class="btn btn-small btn-primary" onclick="equipSkin('${sk.id}')">장착하기</button>`;
+        else btn = `<button class="btn btn-small btn-gold" onclick="buySkin('${sk.id}')">🪙 ${sk.price}</button>`;
+        return `
+          <div class="shop-card ${eq ? 'equipped' : ''}">
+            <div class="shop-preview">${sk.emoji}</div>
+            <div class="shop-name">${sk.name}</div>
+            <div class="shop-desc">${sk.desc}</div>
+            ${btn}
+          </div>
+        `;
+      }).join('');
+
+      // Shop: Themes
+      document.getElementById('themeShop').innerHTML = THEMES.map(th => {
+        const owned = state.ownedThemes.includes(th.id);
+        const eq = state.theme === th.id;
+        let btn = '';
+        if (eq) btn = `<button class="btn btn-small btn-outline" disabled>적용중</button>`;
+        else if (owned) btn = `<button class="btn btn-small btn-primary" onclick="equipTheme('${th.id}')">적용하기</button>`;
+        else btn = `<button class="btn btn-small btn-gold" onclick="buyTheme('${th.id}')">🪙 ${th.price}</button>`;
+        return `
+          <div class="shop-card ${eq ? 'equipped' : ''}">
+            <div class="shop-preview">${th.emoji}</div>
+            <div class="shop-name">${th.name}</div>
+            <div class="shop-desc">${th.desc}</div>
+            ${btn}
+          </div>
+        `;
+      }).join('');
+
+      // Shop: Items
+      document.getElementById('itemShop').innerHTML = `
+        <div class="shop-card">
+          <div class="shop-preview">🛡️</div>
+          <div class="shop-name">시작 쉴드</div>
+          <div class="shop-desc">충돌 1회를 막아줘요 (보유 ${state.shieldCount}개)</div>
+          <button class="btn btn-small btn-gold" onclick="buyBooster('shield', 40)">🪙 40</button>
+        </div>
+        <div class="shop-card">
+          <div class="shop-preview">🧲</div>
+          <div class="shop-name">코인 자석</div>
+          <div class="shop-desc">주변 코인을 끌어당겨요 (보유 ${state.magnetCount}개)</div>
+          <button class="btn btn-small btn-gold" onclick="buyBooster('magnet', 50)">🪙 50</button>
+        </div>
+      `;
+
+      // Badges
+      document.getElementById('badgeGrid').innerHTML = BADGES.map(b => {
+        const ok = b.check(state);
+        return `
+          <div class="badge-item ${ok ? 'unlocked' : ''}">
+            <div class="badge-icon">${b.icon}</div>
+            <div class="badge-title">${b.title}</div>
+            <div class="badge-sub">${b.desc}</div>
+          </div>
+        `;
+      }).join('');
+
+      // Settings
+      document.getElementById('nicknameInput').value = state.nickname;
+      document.getElementById('soundToggleBtn').textContent = state.sound ? '켜짐' : '꺼짐';
+    }
+
+    // ---------- Actions ----------
+    function claimMission(id) {
+      const m = MISSIONS.find(x => x.id === id);
+      if (!m || !m.check(state) || state.claimedIds.includes(id)) return;
+      state.coins += m.rewardCoins;
+      state.xp += m.rewardXp;
+      state.claimedIds.push(id);
+      localStorage.setItem('rungo_coins', String(state.coins));
+      localStorage.setItem('rungo_xp', String(state.xp));
+      localStorage.setItem('rungo_missions_claimed', JSON.stringify({ date: state.todayDate, ids: state.claimedIds }));
+      playTone(660, 0.12);
+      setTimeout(() => playTone(880, 0.16), 90);
+      showToast(`미션 보상 +${m.rewardCoins} 코인!`);
+      renderAll();
+    }
+
+    function buySkin(id) {
+      const sk = SKINS.find(s => s.id === id);
+      if (!sk || state.ownedSkins.includes(id)) return;
+      if (state.coins < sk.price) {
+        showToast('코인이 부족해요! 달려서 모아보세요');
+        return;
+      }
+      state.coins -= sk.price;
+      state.ownedSkins.push(id);
+      state.skin = id;
+      localStorage.setItem('rungo_coins', String(state.coins));
+      localStorage.setItem('rungo_owned_skins', JSON.stringify(state.ownedSkins));
+      localStorage.setItem('rungo_skin', id);
+      playTone(740, 0.15);
+      showToast(`${sk.name} 구매 & 장착 완료!`);
+      renderAll();
+      drawIdleFrame();
+    }
+
+    function equipSkin(id) {
+      if (!state.ownedSkins.includes(id)) return;
+      state.skin = id;
+      localStorage.setItem('rungo_skin', id);
+      playTone(520, 0.08);
+      showToast('캐릭터를 바꿨어요!');
+      renderAll();
+      drawIdleFrame();
+    }
+
+    function buyTheme(id) {
+      const th = THEMES.find(t => t.id === id);
+      if (!th || state.ownedThemes.includes(id)) return;
+      if (state.coins < th.price) {
+        showToast('코인이 부족해요!');
+        return;
+      }
+      state.coins -= th.price;
+      state.ownedThemes.push(id);
+      state.theme = id;
+      localStorage.setItem('rungo_coins', String(state.coins));
+      localStorage.setItem('rungo_owned_themes', JSON.stringify(state.ownedThemes));
+      localStorage.setItem('rungo_theme', id);
+      playTone(740, 0.15);
+      showToast(`${th.name} 배경 적용 완료!`);
+      renderAll();
+      drawIdleFrame();
+    }
+
+    function equipTheme(id) {
+      if (!state.ownedThemes.includes(id)) return;
+      state.theme = id;
+      localStorage.setItem('rungo_theme', id);
+      playTone(520, 0.08);
+      showToast('배경을 바꿨어요!');
+      renderAll();
+      drawIdleFrame();
+    }
+
+    function buyBooster(kind, price) {
+      if (state.coins < price) {
+        showToast('코인이 부족해요!');
+        return;
+      }
+      state.coins -= price;
+      localStorage.setItem('rungo_coins', String(state.coins));
+      if (kind === 'shield') {
+        state.shieldCount++;
+        localStorage.setItem('rungo_shield_count', String(state.shieldCount));
+        showToast('시작 쉴드 1개 구매!');
+      } else {
+        state.magnetCount++;
+        localStorage.setItem('rungo_magnet_count', String(state.magnetCount));
+        showToast('코인 자석 1개 구매!');
+      }
+      playTone(620, 0.1);
+      renderAll();
+    }
+
+    document.getElementById('toggleShield').addEventListener('click', () => {
+      if (gameRunning) return;
+      if (state.shieldCount <= 0) {
+        showToast('상점에서 쉴드를 먼저 구매해 주세요!');
+        return;
+      }
+      useShieldThisRun = !useShieldThisRun;
+      renderAll();
+    });
+
+    document.getElementById('toggleMagnet').addEventListener('click', () => {
+      if (gameRunning) return;
+      if (state.magnetCount <= 0) {
+        showToast('상점에서 자석을 먼저 구매해 주세요!');
+        return;
+      }
+      useMagnetThisRun = !useMagnetThisRun;
+      renderAll();
+    });
+
+    document.getElementById('saveNickBtn').addEventListener('click', () => {
+      const val = document.getElementById('nicknameInput').value.trim();
+      if (!val) return;
+      state.nickname = val;
+      localStorage.setItem('rungo_nickname', val);
+      showToast('닉네임을 저장했어요!');
+      renderAll();
+    });
+
+    document.getElementById('soundToggleBtn').addEventListener('click', () => {
+      state.sound = !state.sound;
+      localStorage.setItem('rungo_sound', state.sound ? 'on' : 'off');
+      renderAll();
+    });
+
+    document.getElementById('askResetBtn').addEventListener('click', () => {
+      document.getElementById('resetConfirmBox').classList.add('show');
+    });
+
+    document.getElementById('cancelResetBtn').addEventListener('click', () => {
+      document.getElementById('resetConfirmBox').classList.remove('show');
+    });
+
+    document.getElementById('confirmResetBtn').addEventListener('click', () => {
+      const keys = [
+        'rungo_nickname', 'rungo_coins', 'rungo_xp', 'rungo_best_dist',
+        'rungo_total_runs', 'rungo_skin', 'rungo_theme', 'rungo_owned_skins',
+        'rungo_owned_themes', 'rungo_shield_count', 'rungo_magnet_count',
+        'rungo_today_date', 'rungo_today_dist', 'rungo_today_coins',
+        'rungo_today_runs', 'rungo_missions_claimed', 'rungo_face_img', 'rungo_ranking'
+      ];
+      keys.forEach(k => localStorage.removeItem(k));
+      state = loadState();
+      syncCustomFaceImg();
+      useShieldThisRun = false;
+      useMagnetThisRun = false;
+      document.getElementById('resetConfirmBox').classList.remove('show');
+      showToast('모든 기록을 초기화했어요');
+      renderAll();
+      drawIdleFrame();
+    });
+
+    // ---------- Endless Runner Game Engine ----------
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const GROUND_Y = 325;
+
+    let gameRunning = false;
+    let rafId = null;
+    let lastTime = 0;
+
+    let player = {
+      x: 96,
+      y: GROUND_Y - 48,
+      w: 44,
+      h: 48,
+      vy: 0,
+      jumps: 0,
+      hasShield: false,
+      magnetTimer: 0,
+      invuln: 0,
+      legPhase: 0
+    };
+
+    let world = {
+      dist: 0,
+      coins: 0,
+      speed: 310,
+      scrollX: 0,
+      obstacles: [],
+      collectibles: [],
+      particles: [],
+      spawnObsIn: 1.1,
+      spawnCoinIn: 0.7
+    };
+
+    function startGame() {
+      if (gameRunning) return;
+      document.getElementById('gameOverlay').classList.add('hidden');
+      document.getElementById('overlayStats').classList.add('hidden');
+
+      player = {
+        x: 96,
+        y: GROUND_Y - 48,
+        w: 44,
+        h: 48,
+        vy: 0,
+        jumps: 0,
+        hasShield: false,
+        magnetTimer: 0,
+        invuln: 0,
+        legPhase: 0
+      };
+
+      if (useShieldThisRun && state.shieldCount > 0) {
+        state.shieldCount--;
+        localStorage.setItem('rungo_shield_count', String(state.shieldCount));
+        player.hasShield = true;
+        useShieldThisRun = false;
+      }
+
+      if (useMagnetThisRun && state.magnetCount > 0) {
+        state.magnetCount--;
+        localStorage.setItem('rungo_magnet_count', String(state.magnetCount));
+        player.magnetTimer = 18;
+        useMagnetThisRun = false;
+      }
+
+      renderAll();
+
+      world = {
+        dist: 0,
+        coins: 0,
+        speed: 310,
+        scrollX: 0,
+        obstacles: [],
+        collectibles: [],
+        particles: [],
+        spawnObsIn: 1.0,
+        spawnCoinIn: 0.55
+      };
+
+      gameRunning = true;
+      lastTime = performance.now();
+      playTone(440, 0.08);
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function jump() {
+      if (!gameRunning) return;
+      if (player.jumps < 2) {
+        player.vy = player.jumps === 0 ? -620 : -560;
+        player.jumps++;
+        playTone(player.jumps === 1 ? 520 : 680, 0.09, 'triangle');
+        for (let i = 0; i < 6; i++) {
+          world.particles.push({
+            x: player.x + 18,
+            y: player.y + player.h,
+            vx: -80 - Math.random() * 80,
+            vy: -30 - Math.random() * 60,
+            life: 0.35,
+            color: '#ffffff',
+            r: 4
+          });
+        }
+      }
+    }
+
+    function spawnObstacle() {
+      const r = Math.random();
+      if (world.dist > 140 && r < 0.28) {
+        // Flying drone/bird
+        world.obstacles.push({
+          kind: 'bird',
+          x: canvas.width + 40,
+          y: GROUND_Y - 102 - (Math.random() < 0.5 ? 0 : 28),
+          w: 38,
+          h: 28
+        });
+      } else if (r < 0.65) {
+        // Low hurdle
+        world.obstacles.push({
+          kind: 'hurdle',
+          x: canvas.width + 40,
+          y: GROUND_Y - 40,
+          w: 32,
+          h: 40
+        });
+      } else {
+        // Double cone / rock
+        world.obstacles.push({
+          kind: 'rock',
+          x: canvas.width + 40,
+          y: GROUND_Y - 54,
+          w: 40,
+          h: 54
+        });
+      }
+    }
+
+    function spawnCollectible() {
+      const r = Math.random();
+      const baseY = GROUND_Y - 44 - (Math.random() < 0.55 ? 0 : 68);
+      if (r < 0.06) {
+        world.collectibles.push({ kind: 'shield', x: canvas.width + 40, y: baseY, r: 15 });
+      } else if (r < 0.14) {
+        world.collectibles.push({ kind: 'gem', x: canvas.width + 40, y: baseY, r: 14 });
+      } else {
+        // Arc of 3 coins
+        const count = Math.random() < 0.5 ? 3 : 1;
+        for (let i = 0; i < count; i++) {
+          world.collectibles.push({
+            kind: 'coin',
+            x: canvas.width + 40 + i * 36,
+            y: baseY - (count === 3 && i === 1 ? 22 : 0),
+            r: 13
+          });
+        }
+      }
+    }
+
+    function endGame() {
+      gameRunning = false;
+      cancelAnimationFrame(rafId);
+      playTone(220, 0.22, 'sawtooth', 0.09);
+
+      const finalDist = Math.floor(world.dist);
+      lastRunDist = finalDist;
+      const earnedCoins = world.coins + Math.floor(finalDist / 25);
+      const earnedXp = Math.max(10, Math.floor(finalDist / 4) + world.coins * 2);
+
+      const prevLv = getLevel(state.xp).level;
+      const isNewBest = finalDist > state.bestDist;
+
+      state.coins += earnedCoins;
+      state.xp += earnedXp;
+      state.totalRuns++;
+      if (isNewBest) state.bestDist = finalDist;
+      state.todayDist += finalDist;
+      state.todayCoins += earnedCoins;
+      state.todayRuns++;
+
+      // Update shared ranking board (best per nickname)
+      const list = Array.isArray(state.ranking) ? [...state.ranking] : [];
+      const myName = state.nickname || '플레이어';
+      const existingIdx = list.findIndex(r => r.name === myName);
+      if (existingIdx >= 0) {
+        if (finalDist >= (list[existingIdx].dist || 0)) {
+          list[existingIdx] = { name: myName, dist: finalDist, coins: earnedCoins, date: state.todayDate };
+        }
+      } else {
+        list.push({ name: myName, dist: finalDist, coins: earnedCoins, date: state.todayDate });
+      }
+      list.sort((a, b) => (b.dist || 0) - (a.dist || 0));
+      state.ranking = list.slice(0, 20);
+      localStorage.setItem('rungo_ranking', JSON.stringify(state.ranking));
+
+      localStorage.setItem('rungo_coins', String(state.coins));
+      localStorage.setItem('rungo_xp', String(state.xp));
+      localStorage.setItem('rungo_total_runs', String(state.totalRuns));
+      localStorage.setItem('rungo_best_dist', String(state.bestDist));
+      localStorage.setItem('rungo_today_date', state.todayDate);
+      localStorage.setItem('rungo_today_dist', String(state.todayDist));
+      localStorage.setItem('rungo_today_coins', String(state.todayCoins));
+      localStorage.setItem('rungo_today_runs', String(state.todayRuns));
+
+      const newLv = getLevel(state.xp).level;
+      renderAll();
+
+      const overlay = document.getElementById('gameOverlay');
+      document.getElementById('overlayTitle').textContent = isNewBest ? '🎉 신기록 돌파!' : '모험 완료!';
+      document.getElementById('overlayDesc').textContent = newLv > prevLv
+        ? `레벨 업! Lv.${newLv}이 되었어요!`
+        : '멋진 달리기였어요! 다시 도전해 볼까요?';
+      document.getElementById('resDist').textContent = `🏁 ${finalDist}m`;
+      document.getElementById('resCoins').textContent = `🪙 +${earnedCoins}`;
+      document.getElementById('resXp').textContent = `⚡ +${earnedXp} XP`;
+      document.getElementById('overlayStats').classList.remove('hidden');
+      document.getElementById('shareRunBtn').classList.remove('hidden');
+      document.getElementById('startBtn').textContent = '다시 달리기! ↻';
+      overlay.classList.remove('hidden');
+    }
+
+    function loop(now) {
+      if (!gameRunning) return;
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      update(dt);
+      draw();
+      if (gameRunning) rafId = requestAnimationFrame(loop);
+    }
+
+    function update(dt) {
+      const speedMult = 1 + Math.min(1.4, world.dist / 650);
+      const curSpeed = 310 * speedMult;
+      world.speed = curSpeed;
+      world.scrollX += curSpeed * dt;
+      world.dist += (curSpeed * dt) / 28;
+
+      if (player.invuln > 0) player.invuln -= dt;
+      if (player.magnetTimer > 0) player.magnetTimer -= dt;
+
+      // Player physics
+      player.vy += 1650 * dt;
+      player.y += player.vy * dt;
+      if (player.y >= GROUND_Y - player.h) {
+        player.y = GROUND_Y - player.h;
+        player.vy = 0;
+        player.jumps = 0;
+        player.legPhase += dt * 14 * speedMult;
+      }
+
+      // Spawners
+      world.spawnObsIn -= dt;
+      if (world.spawnObsIn <= 0) {
+        spawnObstacle();
+        world.spawnObsIn = Math.max(0.68, (1.25 + Math.random() * 0.7) / (0.85 + speedMult * 0.25));
+      }
+
+      world.spawnCoinIn -= dt;
+      if (world.spawnCoinIn <= 0) {
+        spawnCollectible();
+        world.spawnCoinIn = 0.75 + Math.random() * 0.75;
+      }
+
+      // Obstacles
+      for (let i = world.obstacles.length - 1; i >= 0; i--) {
+        const o = world.obstacles[i];
+        o.x -= curSpeed * dt;
+        if (o.x + o.w < -20) {
+          world.obstacles.splice(i, 1);
+          continue;
+        }
+        // Forgiving hitbox
+        const pad = 7;
+        if (
+          player.invuln <= 0 &&
+          player.x + pad < o.x + o.w - pad &&
+          player.x + player.w - pad > o.x + pad &&
+          player.y + pad < o.y + o.h - pad &&
+          player.y + player.h - pad > o.y + pad
+        ) {
+          if (player.hasShield) {
+            player.hasShield = false;
+            player.invuln = 1.2;
+            world.obstacles.splice(i, 1);
+            playTone(320, 0.14, 'square');
+            showToast('🛡️ 쉴드로 위기를 넘겼어요!');
+          } else {
+            endGame();
+            return;
+          }
+        }
+      }
+
+      // Collectibles
+      for (let i = world.collectibles.length - 1; i >= 0; i--) {
+        const c = world.collectibles[i];
+        if (player.magnetTimer > 0 && c.kind !== 'shield') {
+          const dx = (player.x + player.w / 2) - c.x;
+          const dy = (player.y + player.h / 2) - c.y;
+          const d = Math.hypot(dx, dy);
+          if (d < 210 && d > 1) {
+            c.x += (dx / d) * 420 * dt;
+            c.y += (dy / d) * 420 * dt;
+          }
+        }
+        c.x -= curSpeed * dt;
+        if (c.x < -30) {
+          world.collectibles.splice(i, 1);
+          continue;
+        }
+        const cx = player.x + player.w / 2;
+        const cy = player.y + player.h / 2;
+        if (Math.hypot(cx - c.x, cy - c.y) < c.r + 22) {
+          if (c.kind === 'coin') {
+            world.coins += 1;
+            playTone(880, 0.06);
+          } else if (c.kind === 'gem') {
+            world.coins += 5;
+            playTone(1040, 0.11);
+          } else if (c.kind === 'shield') {
+            player.hasShield = true;
+            playTone(660, 0.12);
+          }
+          for (let p = 0; p < 6; p++) {
+            world.particles.push({
+              x: c.x, y: c.y,
+              vx: (Math.random() - 0.5) * 180,
+              vy: (Math.random() - 0.5) * 180,
+              life: 0.35,
+              color: c.kind === 'gem' ? '#38bdf8' : '#fbbf24',
+              r: 4
+            });
+          }
+          world.collectibles.splice(i, 1);
+        }
+      }
+
+      // Particles
+      for (let i = world.particles.length - 1; i >= 0; i--) {
+        const p = world.particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+        if (p.life <= 0) world.particles.splice(i, 1);
+      }
+
+      // HUD
+      document.getElementById('hudDist').textContent = Math.floor(world.dist);
+      document.getElementById('hudCoins').textContent = world.coins;
+      document.getElementById('hudSpeed').textContent = speedMult.toFixed(1);
+    }
+
+    function drawBackground() {
+      const th = THEMES.find(t => t.id === state.theme) || THEMES[0];
+      const grad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+      grad.addColorStop(0, th.skyTop);
+      grad.addColorStop(1, th.skyBot);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Sun / Moon
+      ctx.fillStyle = th.id === 'night' ? '#fef08a' : 'rgba(255, 240, 150, 0.9)';
+      ctx.beginPath();
+      ctx.arc(540, 68, 28, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Parallax Hills
+      ctx.fillStyle = th.hill;
+      const offset = (world.scrollX * 0.25) % 320;
+      for (let i = -1; i < 4; i++) {
+        const hx = i * 320 - offset;
+        ctx.beginPath();
+        ctx.moveTo(hx, GROUND_Y);
+        ctx.quadraticCurveTo(hx + 160, GROUND_Y - 95, hx + 320, GROUND_Y);
+        ctx.fill();
+      }
+
+      // Ground
+      ctx.fillStyle = th.ground;
+      ctx.fillRect(0, GROUND_Y, canvas.width, canvas.height - GROUND_Y);
+      ctx.fillStyle = th.groundLine;
+      ctx.fillRect(0, GROUND_Y, canvas.width, 6);
+
+      // Ground stripes
+      const stripeOff = world.scrollX % 60;
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      for (let x = -stripeOff; x < canvas.width; x += 60) {
+        ctx.fillRect(x, GROUND_Y + 22, 26, 5);
+      }
+    }
+
+    function drawPlayer() {
+      const sk = SKINS.find(s => s.id === state.skin) || SKINS[0];
+      if (player.invuln > 0 && Math.floor(player.invuln * 12) % 2 === 0) return;
+
+      const cx = player.x + player.w / 2;
+      const cy = player.y + player.h / 2;
+      const legSwing = player.jumps === 0 ? Math.sin(player.legPhase) * 6 : 5;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+
+      // Legs
+      ctx.fillStyle = sk.ear;
+      ctx.fillRect(-11, 14 + legSwing * 0.4, 8, 11);
+      ctx.fillRect(4, 14 - legSwing * 0.4, 8, 11);
+
+      if (customFaceImg && customFaceImg.complete && state.faceImgData) {
+        // Small runner body below face
+        ctx.fillStyle = sk.body;
+        ctx.beginPath();
+        ctx.roundRect(-14, 2, 28, 16, 8);
+        ctx.fill();
+
+        // Circular face portrait
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(0, -12, 22, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+        ctx.drawImage(customFaceImg, -22, -34, 44, 44);
+        ctx.restore();
+
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, -12, 22, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        // Body
+        ctx.fillStyle = sk.body;
+        ctx.beginPath();
+        ctx.roundRect(-18, -16, 36, 34, 14);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(0,0,0,0.12)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Ears / Horns
+        ctx.fillStyle = sk.ear;
+        ctx.beginPath();
+        ctx.ellipse(-10, -20, 5, 9, -0.25, 0, Math.PI * 2);
+        ctx.ellipse(10, -20, 5, 9, 0.25, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Crown or Accent
+        ctx.fillStyle = sk.accent;
+        ctx.beginPath();
+        ctx.moveTo(-7, -18);
+        ctx.lineTo(-3, -27);
+        ctx.lineTo(0, -21);
+        ctx.lineTo(3, -27);
+        ctx.lineTo(7, -18);
+        ctx.closePath();
+        ctx.fill();
+
+        // Eyes
+        ctx.fillStyle = '#1f2937';
+        ctx.beginPath();
+        ctx.arc(6, -4, 3.2, 0, Math.PI * 2);
+        ctx.arc(-4, -4, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Blush
+        ctx.fillStyle = 'rgba(251, 113, 133, 0.55)';
+        ctx.beginPath();
+        ctx.arc(10, 2, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Shield bubble
+      if (player.hasShield) {
+        ctx.strokeStyle = '#38bdf8';
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, 32, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    function draw() {
+      drawBackground();
+
+      // Collectibles
+      for (const c of world.collectibles) {
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        if (c.kind === 'coin') {
+          ctx.fillStyle = '#fbbf24';
+          ctx.beginPath();
+          ctx.arc(0, 0, c.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#d97706';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          ctx.fillStyle = '#fef3c7';
+          ctx.beginPath();
+          ctx.arc(-3, -3, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (c.kind === 'gem') {
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath();
+          ctx.moveTo(0, -c.r);
+          ctx.lineTo(c.r, 0);
+          ctx.lineTo(0, c.r);
+          ctx.lineTo(-c.r, 0);
+          ctx.closePath();
+          ctx.fill();
+        } else if (c.kind === 'shield') {
+          ctx.fillStyle = '#60a5fa';
+          ctx.beginPath();
+          ctx.arc(0, 0, c.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold 14px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('S', 0, 1);
+        }
+        ctx.restore();
+      }
+
+      // Obstacles
+      for (const o of world.obstacles) {
+        if (o.kind === 'hurdle') {
+          ctx.fillStyle = '#fb7185';
+          ctx.beginPath();
+          ctx.roundRect(o.x, o.y, o.w, o.h, 8);
+          ctx.fill();
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(o.x + 4, o.y + 8, o.w - 8, 6);
+        } else if (o.kind === 'rock') {
+          ctx.fillStyle = '#64748b';
+          ctx.beginPath();
+          ctx.moveTo(o.x, o.y + o.h);
+          ctx.lineTo(o.x + o.w * 0.45, o.y);
+          ctx.lineTo(o.x + o.w, o.y + o.h);
+          ctx.closePath();
+          ctx.fill();
+        } else if (o.kind === 'bird') {
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath();
+          ctx.roundRect(o.x, o.y, o.w, o.h, 12);
+          ctx.fill();
+          ctx.fillStyle = '#fff';
+          ctx.beginPath();
+          ctx.arc(o.x + 10, o.y + 11, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      drawPlayer();
+
+      // Particles
+      for (const p of world.particles) {
+        ctx.globalAlpha = Math.max(0, p.life * 2.5);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function drawIdleFrame() {
+      if (gameRunning) return;
+      drawBackground();
+      drawPlayer();
+    }
+
+    // Input bindings
+    document.getElementById('startBtn').addEventListener('click', startGame);
+    document.getElementById('jumpBtn').addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (!gameRunning) startGame();
+      else jump();
+    });
+    document.getElementById('canvasWrap').addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button')) return;
+      if (gameRunning) {
+        e.preventDefault();
+        jump();
+      }
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' || e.code === 'ArrowUp') {
+        if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+        e.preventDefault();
+        if (gameRunning) jump();
+      }
+    });
+
+    // Share record helper
+    async function shareRecord(useLastRun) {
+      const dist = useLastRun && lastRunDist > 0 ? lastRunDist : state.bestDist;
+      const text = `🏃 기으느 달리기 기록\n모험가: ${state.nickname}\n${useLastRun && lastRunDist > 0 ? `이번 거리: ${dist}m (최고 ${state.bestDist}m)` : `최고 거리: ${state.bestDist}m`}`;
+      const box = document.getElementById('shareTextBox');
+      if (box) {
+        box.textContent = text;
+        box.style.display = 'block';
+      }
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: '기으느 달리기 기록', text });
+          return;
+        } catch (err) {}
+      }
+      showToast('아래 기록을 꾹 눌러 복사해 보세요!');
+    }
+    document.getElementById('shareRunBtn').addEventListener('click', () => shareRecord(true));
+    document.getElementById('shareBestBtn').addEventListener('click', () => shareRecord(false));
+
+    // Face photo upload
+    const faceFileInput = document.getElementById('faceFileInput');
+    document.getElementById('uploadFaceBtn').addEventListener('click', () => {
+      faceFileInput.click();
+    });
+    document.getElementById('clearFaceBtn').addEventListener('click', () => {
+      state.faceImgData = '';
+      localStorage.removeItem('rungo_face_img');
+      syncCustomFaceImg();
+      renderAll();
+      drawIdleFrame();
+      showToast('기본 캐릭터로 돌아왔어요');
+    });
+    faceFileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const off = document.createElement('canvas');
+          off.width = 128;
+          off.height = 128;
+          const octx = off.getContext('2d');
+          const size = Math.min(img.width, img.height);
+          const sx = (img.width - size) / 2;
+          const sy = (img.height - size) / 2;
+          octx.drawImage(img, sx, sy, size, size, 0, 0, 128, 128);
+          const dataUrl = off.toDataURL('image/jpeg', 0.82);
+          state.faceImgData = dataUrl;
+          localStorage.setItem('rungo_face_img', dataUrl);
+          syncCustomFaceImg();
+          renderAll();
+          drawIdleFrame();
+          showToast('내 얼굴 캐릭터 적용 완료!');
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    });
+
+    // Init
+    renderAll();
+    drawIdleFrame();
+  </script>
+</body>
+</html>
