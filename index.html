@@ -1056,10 +1056,10 @@
     ];
 
     const RODS = [
-      { id: 'wood', name: '대나무 낚싯대', emoji: '🎋', price: 0, desc: '기본 낚싯대', color: '#78350f', tip: '#a16207', rareBonus: 0 },
-      { id: 'carbon', name: '카본 파이터대', emoji: '⚡', price: 80, desc: '희귀 물고기 확률 UP!', color: '#1e293b', tip: '#38bdf8', rareBonus: 0.35 },
-      { id: 'gold', name: '황금 용왕대', emoji: '👑', price: 200, desc: '영웅·전설 대어 확률 대폭 UP!', color: '#d97706', tip: '#fef08a', rareBonus: 0.85 },
-      { id: 'plasma', name: '우주 레이저대', emoji: '🌌', price: 350, desc: '빛나는 네온 낚싯줄 + 전설 확률 UP!', color: '#6d28d9', tip: '#f472b6', rareBonus: 1.4 }
+      { id: 'wood', name: '대나무 낚싯대', emoji: '🎋', price: 0, desc: '기본 낚싯대 (흰색 줄)', color: '#92400e', tip: '#fde68a', line: 'rgba(255,255,255,0.95)', reel: '#d97706', rareBonus: 0 },
+      { id: 'carbon', name: '카본 파이터대', emoji: '⚡', price: 80, desc: '희귀 확률 UP! (파란 줄)', color: '#0f172a', tip: '#38bdf8', line: '#38bdf8', reel: '#ef4444', rareBonus: 0.35 },
+      { id: 'gold', name: '황금 용왕대', emoji: '👑', price: 200, desc: '전설 대어 확률 UP! (황금 줄)', color: '#f59e0b', tip: '#fef08a', line: '#fde047', reel: '#a855f7', rareBonus: 0.85 },
+      { id: 'plasma', name: '우주 레이저대', emoji: '🌌', price: 350, desc: '전설 확률 대폭 UP! (네온 핑크 줄)', color: '#7c3aed', tip: '#f472b6', line: '#f472b6', reel: '#22d3ee', rareBonus: 1.4 }
     ];
 
     const THEMES = [
@@ -2692,16 +2692,24 @@
       const rodTipX = boatX + 185;
       const rodTipY = boatY - 122 + (fishPhase === 'bite' ? Math.sin(fishAnimT * 8) * 6 : 0);
       fctx.strokeStyle = curRod.color;
-      fctx.lineWidth = 7;
+      fctx.lineWidth = 8;
       fctx.lineCap = 'round';
       fctx.beginPath();
       fctx.moveTo(handX, handY);
       fctx.quadraticCurveTo(boatX + 95, boatY - 95, rodTipX, rodTipY);
       fctx.stroke();
+      // Reel on rod handle
+      fctx.fillStyle = curRod.reel || '#cbd5e1';
+      fctx.beginPath();
+      fctx.arc(handX + 24, handY - 14, 7, 0, Math.PI * 2);
+      fctx.fill();
+      fctx.strokeStyle = '#ffffff';
+      fctx.lineWidth = 1.5;
+      fctx.stroke();
       // Rod glowing tip
       fctx.fillStyle = curRod.tip;
       fctx.beginPath();
-      fctx.arc(rodTipX, rodTipY, 5, 0, Math.PI * 2);
+      fctx.arc(rodTipX, rodTipY, 6, 0, Math.PI * 2);
       fctx.fill();
 
       // Bigger wooden boat hull in foreground
@@ -2727,8 +2735,8 @@
       const bobY = (fishPhase === 'idle' ? waterY + 34 : waterY + 42) + bobBounce;
 
       // Visible line from rod tip to bobber
-      fctx.strokeStyle = curRod.id === 'plasma' ? '#f472b6' : 'rgba(255,255,255,0.95)';
-      fctx.lineWidth = 2.8;
+      fctx.strokeStyle = curRod.line || 'rgba(255,255,255,0.95)';
+      fctx.lineWidth = 3.2;
       fctx.beginPath();
       fctx.moveTo(rodTipX, rodTipY);
       fctx.lineTo(bobX, bobY);
