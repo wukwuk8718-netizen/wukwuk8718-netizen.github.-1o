@@ -946,6 +946,10 @@
         <div style="position:relative; width:240px; height:240px;">
           <div style="position:absolute; top:-8px; left:50%; transform:translateX(-50%); z-index:5; font-size:22px; line-height:1;">🔻</div>
           <canvas id="rouletteCanvas" width="280" height="280" style="width:240px; height:240px; display:block;"></canvas>
+          <div id="rouletteBigPopup" style="display:none; position:absolute; inset:16px; z-index:10; border-radius:20px; background:rgba(15,23,42,0.84); border:3px solid #fbbf24; color:#fff; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:12px;">
+            <div id="roulettePopTitle" style="font-size:22px; font-weight:800; margin-bottom:4px;"></div>
+            <div id="roulettePopSub" style="font-size:15px; font-weight:700; color:#fde047;"></div>
+          </div>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:center;" id="betChips">
           <button class="btn btn-small btn-outline bet-chip active" data-bet="10" type="button">10🪙</button>
@@ -2460,14 +2464,14 @@
 
     // ---------- Fishing Mini-Game ----------
     const FISH_SPECIES = [
-      { id: 'mackerel', emoji: '🐟', name: '고등어', grade: '흔함', coins: 15, xp: 12, weight: 32 },
-      { id: 'squid', emoji: '🦑', name: '동해 오징어', grade: '흔함', coins: 22, xp: 16, weight: 24 },
-      { id: 'puffer', emoji: '🐡', name: '복어', grade: '보통', coins: 30, xp: 22, weight: 16 },
-      { id: 'crab', emoji: '🦀', name: '강릉 홍게', grade: '보통', coins: 45, xp: 30, weight: 12 },
-      { id: 'octopus', emoji: '🐙', name: '대왕 문어', grade: '희귀', coins: 65, xp: 45, weight: 8 },
-      { id: 'bream', emoji: '🐠', name: '황금 도미', grade: '희귀', coins: 100, xp: 70, weight: 4.5 },
-      { id: 'shark', emoji: '🦈', name: '아기 상어', grade: '영웅', coins: 150, xp: 100, weight: 2.5 },
-      { id: 'whale', emoji: '🐋', name: '전설의 흰고래', grade: '전설', coins: 300, xp: 200, weight: 1.0 }
+      { id: 'mackerel', emoji: '🐟', name: '고등어', grade: '흔함', coins: 15, xp: 12, weight: 32, minCm: 28, maxCm: 45 },
+      { id: 'squid', emoji: '🦑', name: '동해 오징어', grade: '흔함', coins: 22, xp: 16, weight: 24, minCm: 22, maxCm: 38 },
+      { id: 'puffer', emoji: '🐡', name: '복어', grade: '보통', coins: 30, xp: 22, weight: 16, minCm: 18, maxCm: 32 },
+      { id: 'crab', emoji: '🦀', name: '강릉 홍게', grade: '보통', coins: 45, xp: 30, weight: 12, minCm: 20, maxCm: 35 },
+      { id: 'octopus', emoji: '🐙', name: '대왕 문어', grade: '희귀', coins: 65, xp: 45, weight: 8, minCm: 90, maxCm: 180 },
+      { id: 'bream', emoji: '🐠', name: '황금 도미', grade: '희귀', coins: 100, xp: 70, weight: 4.5, minCm: 40, maxCm: 75 },
+      { id: 'shark', emoji: '🦈', name: '아기 상어', grade: '영웅', coins: 150, xp: 100, weight: 2.5, minCm: 110, maxCm: 190 },
+      { id: 'whale', emoji: '🐋', name: '전설의 흰고래', grade: '전설', coins: 300, xp: 200, weight: 1.0, minCm: 500, maxCm: 850 }
     ];
 
     const fishCanvas = document.getElementById('fishCanvas');
@@ -2479,6 +2483,7 @@
     let fishWaitTimer = null;
     let fishMissTimer = null;
     let fishAnimT = 0;
+    let caughtPopup = null; // { fish, cm, until }
 
     function pickFish() {
       const total = FISH_SPECIES.reduce((acc, f) => acc + f.weight, 0);
@@ -2563,26 +2568,91 @@
         fctx.stroke();
       }
 
-      // Fishing rod from left
+      // Boat + Character holding fishing rod
+      const boatBob = Math.sin(fishAnimT * 1.4) * 4;
+      const boatX = 148;
+      const boatY = waterY + 6 + boatBob;
+
+      // Draw equipped character standing on boat
+      const sk = SKINS.find(s => s.id === state.skin) || SKINS[0];
+      fctx.save();
+      fctx.translate(boatX - 8, boatY - 26);
+      // Character torso
+      if (customFaceImg && customFaceImg.complete && state.faceImgData) {
+        fctx.fillStyle = sk.body;
+        fctx.beginPath(); fctx.roundRect(-14, 0, 28, 18, 8); fctx.fill();
+        fctx.save();
+        fctx.beginPath(); fctx.arc(0, -14, 21, 0, Math.PI * 2); fctx.closePath(); fctx.clip();
+        fctx.drawImage(customFaceImg, -21, -35, 42, 42);
+        fctx.restore();
+        fctx.strokeStyle = '#fff'; fctx.lineWidth = 2.5;
+        fctx.beginPath(); fctx.arc(0, -14, 21, 0, Math.PI * 2); fctx.stroke();
+      } else if (sk.id === 'cat') {
+        // Space cat on boat
+        fctx.fillStyle = '#f8fafc';
+        fctx.beginPath(); fctx.roundRect(-14, 0, 28, 18, 8); fctx.fill();
+        fctx.strokeStyle = '#94a3b8'; fctx.lineWidth = 2; fctx.stroke();
+        fctx.fillStyle = '#ede9fe';
+        fctx.beginPath(); fctx.roundRect(-15, -20, 30, 22, 11); fctx.fill();
+        fctx.fillStyle = '#a78bfa';
+        fctx.beginPath(); fctx.moveTo(-13, -16); fctx.lineTo(-11, -27); fctx.lineTo(-4, -19); fctx.closePath(); fctx.fill();
+        fctx.beginPath(); fctx.moveTo(4, -19); fctx.lineTo(11, -27); fctx.lineTo(13, -16); fctx.closePath(); fctx.fill();
+        fctx.fillStyle = '#111827';
+        fctx.beginPath(); fctx.arc(6, -9, 3, 0, Math.PI * 2); fctx.arc(-4, -9, 3, 0, Math.PI * 2); fctx.fill();
+        fctx.fillStyle = 'rgba(186, 230, 253, 0.25)'; fctx.strokeStyle = '#e2e8f0'; fctx.lineWidth = 2.2;
+        fctx.beginPath(); fctx.arc(0, -10, 22, 0, Math.PI * 2); fctx.fill(); fctx.stroke();
+      } else {
+        fctx.fillStyle = sk.body;
+        fctx.beginPath(); fctx.roundRect(-14, 0, 28, 18, 8); fctx.fill();
+        fctx.beginPath(); fctx.roundRect(-17, -22, 34, 26, 13); fctx.fill();
+        fctx.strokeStyle = 'rgba(0,0,0,0.12)'; fctx.lineWidth = 2; fctx.stroke();
+        fctx.fillStyle = sk.ear;
+        fctx.beginPath(); fctx.ellipse(-10, -24, 5, 8, -0.3, 0, Math.PI * 2); fctx.ellipse(10, -24, 5, 8, 0.3, 0, Math.PI * 2); fctx.fill();
+        fctx.fillStyle = '#111827';
+        fctx.beginPath(); fctx.arc(7, -9, 3.2, 0, Math.PI * 2); fctx.arc(-3, -9, 3.2, 0, Math.PI * 2); fctx.fill();
+      }
+      fctx.restore();
+
+      // Fishing rod held in character's hand
+      const handX = boatX + 6;
+      const handY = boatY - 18;
+      const rodTipX = boatX + 125;
+      const rodTipY = boatY - 82 + (fishPhase === 'bite' ? Math.sin(fishAnimT * 8) * 5 : 0);
       fctx.strokeStyle = '#78350f';
-      fctx.lineWidth = 6;
+      fctx.lineWidth = 5;
       fctx.beginPath();
-      fctx.moveTo(20, H - 10);
-      fctx.quadraticCurveTo(130, 80, 270, 95);
+      fctx.moveTo(handX, handY);
+      fctx.quadraticCurveTo(boatX + 65, boatY - 62, rodTipX, rodTipY);
       fctx.stroke();
 
+      // Wooden boat hull
+      fctx.fillStyle = '#b45309';
+      fctx.beginPath();
+      fctx.moveTo(boatX - 66, boatY - 10);
+      fctx.lineTo(boatX + 68, boatY - 10);
+      fctx.lineTo(boatX + 48, boatY + 14);
+      fctx.lineTo(boatX - 48, boatY + 14);
+      fctx.closePath();
+      fctx.fill();
+      fctx.strokeStyle = '#78350f';
+      fctx.lineWidth = 3;
+      fctx.stroke();
+      // Boat rim stripe
+      fctx.fillStyle = '#fef3c7';
+      fctx.fillRect(boatX - 62, boatY - 10, 126, 4);
+
       if (fishPhase !== 'idle') {
-        const bobX = W * 0.56;
+        const bobX = W * 0.65;
         const bobBounce = fishPhase === 'bite'
           ? Math.sin(fishAnimT * 6) * 10 + 8
           : Math.sin(fishAnimT * 1.6) * 3;
         const bobY = waterY + 12 + bobBounce;
 
-        // Line
-        fctx.strokeStyle = 'rgba(255,255,255,0.85)';
+        // Line from rod tip to bobber
+        fctx.strokeStyle = 'rgba(255,255,255,0.9)';
         fctx.lineWidth = 2;
         fctx.beginPath();
-        fctx.moveTo(270, 95);
+        fctx.moveTo(rodTipX, rodTipY);
         fctx.lineTo(bobX, bobY);
         fctx.stroke();
 
@@ -2612,6 +2682,38 @@
           fctx.textAlign = 'center';
           fctx.fillText('❗ 입질 왔다!!', bobX, waterY - 26);
         }
+      }
+
+      // Big caught fish popup overlay
+      if (caughtPopup && performance.now() < caughtPopup.until) {
+        const cf = caughtPopup.fish;
+        fctx.save();
+        fctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+        fctx.beginPath();
+        fctx.roundRect(W / 2 - 175, H / 2 - 110, 350, 220, 22);
+        fctx.fill();
+        fctx.strokeStyle = '#fbbf24';
+        fctx.lineWidth = 3;
+        fctx.stroke();
+
+        fctx.textAlign = 'center';
+        fctx.font = '56px Pretendard, sans-serif';
+        fctx.fillText(cf.emoji, W / 2, H / 2 - 36);
+
+        fctx.fillStyle = '#ffffff';
+        fctx.font = 'bold 24px Pretendard, sans-serif';
+        fctx.fillText(`[${cf.grade}] ${cf.name}`, W / 2, H / 2 + 12);
+
+        fctx.fillStyle = '#fde047';
+        fctx.font = 'bold 28px Pretendard, sans-serif';
+        fctx.fillText(`크기 ${caughtPopup.cm}cm!`, W / 2, H / 2 + 52);
+
+        fctx.fillStyle = '#bae6fd';
+        fctx.font = 'bold 17px Pretendard, sans-serif';
+        fctx.fillText(`+🪙 ${cf.coins} 코인  ·  +⚡ ${cf.xp} XP`, W / 2, H / 2 + 86);
+        fctx.restore();
+      } else if (caughtPopup && performance.now() >= caughtPopup.until) {
+        caughtPopup = null;
       }
 
       requestAnimationFrame(drawFishScene);
@@ -2654,15 +2756,17 @@
         fishActionBtn.style.background = '';
         fishActionBtn.textContent = '🎣 또 낚시하기!';
         const caughtFish = pickFish();
+        const fishCm = Math.floor(caughtFish.minCm + Math.random() * (caughtFish.maxCm - caughtFish.minCm + 1));
+        caughtPopup = { fish: caughtFish, cm: fishCm, until: performance.now() + 2800 };
         state.coins += caughtFish.coins;
         state.xp += caughtFish.xp;
         state.fishCaught[caughtFish.id] = (state.fishCaught[caughtFish.id] || 0) + 1;
         localStorage.setItem('rungo_coins', String(state.coins));
         localStorage.setItem('rungo_xp', String(state.xp));
         localStorage.setItem('rungo_fish_caught', JSON.stringify(state.fishCaught));
-        fishStatusLabel.textContent = `${caughtFish.emoji} ${caughtFish.name}!`;
+        fishStatusLabel.textContent = `${caughtFish.emoji} ${caughtFish.name} (${fishCm}cm)`;
         if (fishResultBanner) {
-          fishResultBanner.textContent = `🎉 [${caughtFish.grade}] ${caughtFish.emoji} ${caughtFish.name} 낚시 성공! (+🪙${caughtFish.coins} / +⚡${caughtFish.xp}XP)`;
+          fishResultBanner.textContent = `🎉 [${caughtFish.grade}] ${caughtFish.emoji} ${caughtFish.name} (${fishCm}cm) 낚시 성공! (+🪙${caughtFish.coins} / +⚡${caughtFish.xp}XP)`;
           fishResultBanner.style.display = 'block';
         }
         playTone(1040, 0.14);
@@ -2818,6 +2922,15 @@
             } else {
               playTone(220, 0.16, 'sawtooth', 0.08);
               if (rouletteResultEl) rouletteResultEl.textContent = `💥 꽝... 다음 판에 도전!`;
+            }
+            const rPop = document.getElementById('rouletteBigPopup');
+            const rPopT = document.getElementById('roulettePopTitle');
+            const rPopS = document.getElementById('roulettePopSub');
+            if (rPop && rPopT && rPopS) {
+              rPopT.textContent = winSlice.label;
+              rPopS.textContent = payout > 0 ? `+${payout} 코인!` : '아쉽지만 꽝!';
+              rPop.style.display = 'flex';
+              setTimeout(() => { rPop.style.display = 'none'; }, 2000);
             }
           }
         }
