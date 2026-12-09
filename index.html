@@ -1010,6 +1010,70 @@
         <button class="btn btn-primary" id="rollDiceBtn" type="button" style="max-width:240px;">🎲 10코인 걸고 굴리기!</button>
       </div>
     </div>
+
+    <!-- 30s Golden Mole Whack -->
+    <div class="card">
+      <div class="card-title">
+        <span>🔨 30초 황금두더지 연타</span>
+        <span style="font-size:12px; color:var(--text-muted);" id="moleTimerLabel">30.0초 · 최고 0점</span>
+      </div>
+      <div style="display:flex; flex-direction:column; align-items:center; gap:10px;">
+        <div id="moleGrid" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; width:100%; max-width:270px;">
+          <button class="btn btn-outline mole-hole" data-idx="0" type="button" style="height:68px; font-size:28px; padding:0;">🕳️</button>
+          <button class="btn btn-outline mole-hole" data-idx="1" type="button" style="height:68px; font-size:28px; padding:0;">🕳️</button>
+          <button class="btn btn-outline mole-hole" data-idx="2" type="button" style="height:68px; font-size:28px; padding:0;">🕳️</button>
+          <button class="btn btn-outline mole-hole" data-idx="3" type="button" style="height:68px; font-size:28px; padding:0;">🕳️</button>
+          <button class="btn btn-outline mole-hole" data-idx="4" type="button" style="height:68px; font-size:28px; padding:0;">🕳️</button>
+          <button class="btn btn-outline mole-hole" data-idx="5" type="button" style="height:68px; font-size:28px; padding:0;">🕳️</button>
+          <button class="btn btn-outline mole-hole" data-idx="6" type="button" style="height:68px; font-size:28px; padding:0;">🕳️</button>
+          <button class="btn btn-outline mole-hole" data-idx="7" type="button" style="height:68px; font-size:28px; padding:0;">🕳️</button>
+          <button class="btn btn-outline mole-hole" data-idx="8" type="button" style="height:68px; font-size:28px; padding:0;">🕳️</button>
+        </div>
+        <div id="moleStatusText" style="font-size:13px; font-weight:700; text-align:center;">두더지(+1점)·황금두더지(+5점) 잡고, 폭탄(💣)은 피하세요!</div>
+        <button class="btn btn-gold" id="startMoleBtn" type="button" style="max-width:240px;">🔨 30초 두더지 시작!</button>
+        <div id="moleRankingList" class="mission-list" style="width:100%; margin-top:4px;"></div>
+      </div>
+    </div>
+
+    <!-- Timing Tower Stack -->
+    <div class="card">
+      <div class="card-title">
+        <span>🧱 타이밍 타워 쌓기</span>
+        <span style="font-size:12px; color:var(--text-muted);" id="towerBestLabel">최고 0층</span>
+      </div>
+      <div style="display:flex; flex-direction:column; align-items:center; gap:10px;">
+        <canvas id="towerCanvas" width="320" height="240" style="width:100%; max-width:320px; height:auto; border-radius:14px; border:1px solid var(--border); background:#0f172a; touch-action:manipulation;"></canvas>
+        <div id="towerStatusText" style="font-size:13px; font-weight:700; text-align:center;">좌우로 움직이는 블록을 타이밍 맞춰 쌓으세요! (층당 +3코인)</div>
+        <button class="btn btn-primary" id="towerActionBtn" type="button" style="max-width:240px;">🧱 타워 시작하기!</button>
+        <div id="towerRankingList" class="mission-list" style="width:100%; margin-top:4px;"></div>
+      </div>
+    </div>
+
+    <!-- Hi-Lo Card Streak -->
+    <div class="card">
+      <div class="card-title">
+        <span>🃏 하이로우 카드 맞히기</span>
+        <span style="font-size:12px; color:var(--text-muted);" id="hiloStreakLabel">현재 연승 0 · 최고 0연승</span>
+      </div>
+      <div style="display:flex; flex-direction:column; align-items:center; gap:10px;">
+        <div style="display:flex; align-items:center; gap:14px;">
+          <div id="hiloCurrentCard" style="width:78px; height:106px; border-radius:14px; background:#fff; color:#0f172a; border:2px solid #cbd5e1; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:28px; font-weight:800; box-shadow:var(--shadow);">🂠</div>
+          <div style="font-size:20px; font-weight:800; color:var(--text-muted);">→</div>
+          <div id="hiloNextCard" style="width:78px; height:106px; border-radius:14px; background:var(--surface-soft); border:2px dashed var(--border); display:flex; align-items:center; justify-content:center; font-size:28px; font-weight:800;">❓</div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:center;" id="hiloBetChips">
+          <button class="btn btn-small btn-outline hilo-bet-chip" data-bet="10" type="button">10🪙</button>
+          <button class="btn btn-small btn-outline hilo-bet-chip" data-bet="30" type="button">30🪙</button>
+          <button class="btn btn-small btn-outline hilo-bet-chip" data-bet="50" type="button">50🪙</button>
+        </div>
+        <div id="hiloResultText" style="font-size:13px; font-weight:700; text-align:center;">다음 카드가 더 높을지(HIGH) 낮을지(LOW) 골라 보세요!</div>
+        <div style="display:flex; gap:8px; width:100%; max-width:280px;">
+          <button class="btn btn-primary" id="hiloLowBtn" type="button" style="flex:1;">⬇️ LOW</button>
+          <button class="btn btn-gold" id="hiloHighBtn" type="button" style="flex:1;">⬆️ HIGH</button>
+        </div>
+        <button class="btn btn-outline btn-small" id="hiloCashoutBtn" type="button" style="display:none;">💰 지금 상금 챙기기</button>
+      </div>
+    </div>
   </section>
   </div>
 
@@ -1036,8 +1100,8 @@
         <span>낚시</span>
       </button>
       <button class="nav-btn" data-tab="gamble" onclick="switchTab('gamble')" style="font-size:10px; padding:6px 2px;">
-        <span class="nav-emoji">🎰</span>
-        <span>룰렛</span>
+        <span class="nav-emoji">🎮</span>
+        <span>놀이터</span>
       </button>
       <button class="nav-btn" data-tab="now" onclick="switchTab('now')">
         <span class="nav-emoji">🌱</span>
@@ -3780,17 +3844,367 @@
           }
         }
         renderAll();
+        if (typeof renderArcadeRankings === 'function') renderArcadeRankings();
       } catch (e) {}
     }
+
+    // ---------- Arcade Games: Mole Whack, Tower Stack, Hi-Lo Card ----------
+    function renderCloudBoard(elId, storageKey, unitSuffix) {
+      const wrap = document.getElementById(elId);
+      if (!wrap) return;
+      wrap.innerHTML = '';
+      let list = [];
+      try { list = JSON.parse(localStorage.getItem(storageKey) || '[]'); } catch(e) {}
+      if (!Array.isArray(list) || list.length === 0) {
+        const empty = document.createElement('div');
+        empty.style.fontSize = '12px';
+        empty.style.color = 'var(--text-muted)';
+        empty.textContent = '아직 랭킹 기록이 없어요. 첫 기록을 세워 보세요!';
+        wrap.appendChild(empty);
+        return;
+      }
+      list.slice(0, 5).forEach((entry, idx) => {
+        const row = document.createElement('div');
+        row.className = 'mission-item';
+        const left = document.createElement('div');
+        left.className = 'mission-info';
+        const t = document.createElement('div');
+        t.className = 'mission-name';
+        const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}위`;
+        t.textContent = `${medal} ${entry.name || '플레이어'}`;
+        left.appendChild(t);
+        const sc = document.createElement('div');
+        sc.style.fontWeight = '800';
+        sc.style.color = 'var(--accent-dark)';
+        sc.textContent = `${entry.score || 0}${unitSuffix}`;
+        row.appendChild(left);
+        row.appendChild(sc);
+        wrap.appendChild(row);
+      });
+    }
+
+    async function pushArcadeScore(node, storageKey, score) {
+      const nick = state.nickname || '플레이어';
+      let list = [];
+      try { list = JSON.parse(localStorage.getItem(storageKey) || '[]'); } catch(e) {}
+      if (!Array.isArray(list)) list = [];
+      const cur = list.find(r => r.name === nick);
+      if (cur) {
+        if (score > (cur.score || 0)) cur.score = score;
+      } else {
+        list.push({ name: nick, score });
+      }
+      list.sort((a, b) => (b.score || 0) - (a.score || 0));
+      localStorage.setItem(storageKey, JSON.stringify(list.slice(0, 20)));
+      renderArcadeRankings();
+      if (nick !== '플레이어') {
+        try {
+          const key = fbSafeKey(nick);
+          const res = await fetch(`${FB_DB_URL}/${node}/${key}.json`);
+          const prev = res.ok ? await res.json() : null;
+          if (!prev || score > (prev.score || 0)) {
+            await fetch(`${FB_DB_URL}/${node}/${key}.json`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ name: nick, score })
+            });
+          }
+          await syncArcadeFromCloud(node, storageKey);
+        } catch(e) {}
+      }
+    }
+
+    async function syncArcadeFromCloud(node, storageKey) {
+      try {
+        const res = await fetch(`${FB_DB_URL}/${node}.json`);
+        if (!res.ok) return;
+        const raw = await res.json();
+        if (!raw || typeof raw !== 'object') return;
+        let local = [];
+        try { local = JSON.parse(localStorage.getItem(storageKey) || '[]'); } catch(e) {}
+        const merged = {};
+        (Array.isArray(local) ? local : []).forEach(r => { if (r && r.name) merged[r.name] = r; });
+        Object.values(raw).forEach(r => {
+          if (r && r.name && (!merged[r.name] || (r.score || 0) >= (merged[r.name].score || 0))) merged[r.name] = r;
+        });
+        const arr = Object.values(merged).sort((a, b) => (b.score || 0) - (a.score || 0)).slice(0, 20);
+        localStorage.setItem(storageKey, JSON.stringify(arr));
+        renderArcadeRankings();
+      } catch(e) {}
+    }
+
+    function renderArcadeRankings() {
+      renderCloudBoard('moleRankingList', 'rungo_mole_ranking', '점');
+      renderCloudBoard('towerRankingList', 'rungo_tower_ranking', '층');
+    }
+
+    // 1) 30s Golden Mole Whack
+    const moleHoles = document.querySelectorAll('.mole-hole');
+    const moleTimerLabel = document.getElementById('moleTimerLabel');
+    const moleStatusText = document.getElementById('moleStatusText');
+    const startMoleBtn = document.getElementById('startMoleBtn');
+    let moleBest = Number(localStorage.getItem('rungo_mole_best') || 0);
+    let moleRunning = false, moleScore = 0, moleTimeLeft = 30.0, moleTimerId = null, moleSpawnId = null;
+    let moleStates = new Array(9).fill('empty');
+
+    function updateMoleGrid() {
+      moleHoles.forEach((btn, i) => {
+        const st = moleStates[i];
+        btn.textContent = st === 'gold' ? '🐹✨' : st === 'mole' ? '🐹' : st === 'bomb' ? '💣' : '🕳️';
+        btn.style.background = st === 'gold' ? '#fef08a' : st === 'bomb' ? '#fee2e2' : st === 'mole' ? '#dcfce7' : '';
+      });
+      if (moleTimerLabel) moleTimerLabel.textContent = `${moleTimeLeft.toFixed(1)}초 · 최고 ${moleBest}점`;
+    }
+
+    function spawnMoles() {
+      moleStates.fill('empty');
+      const count = 2 + Math.floor(Math.random() * 2);
+      for (let k = 0; k < count; k++) {
+        const idx = Math.floor(Math.random() * 9);
+        const r = Math.random();
+        moleStates[idx] = r < 0.18 ? 'gold' : r < 0.34 ? 'bomb' : 'mole';
+      }
+      updateMoleGrid();
+    }
+
+    if (startMoleBtn) {
+      startMoleBtn.addEventListener('click', () => {
+        if (moleRunning) return;
+        moleRunning = true;
+        moleScore = 0;
+        moleTimeLeft = 30.0;
+        startMoleBtn.disabled = true;
+        startMoleBtn.textContent = '🔨 진행 중!';
+        if (moleStatusText) moleStatusText.textContent = '현재 점수: 0점';
+        spawnMoles();
+        moleSpawnId = setInterval(spawnMoles, 720);
+        moleTimerId = setInterval(() => {
+          moleTimeLeft = Math.max(0, moleTimeLeft - 0.1);
+          updateMoleGrid();
+          if (moleTimeLeft <= 0) {
+            clearInterval(moleTimerId);
+            clearInterval(moleSpawnId);
+            moleRunning = false;
+            moleStates.fill('empty');
+            updateMoleGrid();
+            const earned = Math.max(0, Math.floor(moleScore * 1.5));
+            state.coins += earned;
+            localStorage.setItem('rungo_coins', String(state.coins));
+            if (moleScore > moleBest) {
+              moleBest = moleScore;
+              localStorage.setItem('rungo_mole_best', String(moleBest));
+            }
+            pushArcadeScore('mole_ranking', 'rungo_mole_ranking', moleScore);
+            renderAll();
+            startMoleBtn.disabled = false;
+            startMoleBtn.textContent = '🔨 다시 도전하기!';
+            if (moleStatusText) moleStatusText.textContent = `🎉 끝! ${moleScore}점 달성 (+🪙${earned}코인)`;
+            playTone(920, 0.14);
+          }
+        }, 100);
+      });
+    }
+
+    moleHoles.forEach(btn => {
+      btn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        if (!moleRunning) return;
+        const idx = Number(btn.dataset.idx);
+        const st = moleStates[idx];
+        if (st === 'empty') return;
+        if (st === 'gold') { moleScore += 5; playTone(1120, 0.08); }
+        else if (st === 'mole') { moleScore += 1; playTone(660, 0.06); }
+        else if (st === 'bomb') { moleScore = Math.max(0, moleScore - 3); playTone(200, 0.12, 'sawtooth', 0.08); }
+        moleStates[idx] = 'empty';
+        if (moleStatusText) moleStatusText.textContent = `현재 점수: ${moleScore}점`;
+        updateMoleGrid();
+      });
+    });
+    updateMoleGrid();
+
+    // 2) Timing Tower Stack
+    const towerCanvas = document.getElementById('towerCanvas');
+    const tctx = towerCanvas ? towerCanvas.getContext('2d') : null;
+    const towerBtn = document.getElementById('towerActionBtn');
+    const towerStatusText = document.getElementById('towerStatusText');
+    const towerBestLabel = document.getElementById('towerBestLabel');
+    let towerBest = Number(localStorage.getItem('rungo_tower_best') || 0);
+    let towerRunning = false, towerBlocks = [], towerActive = null, towerSpeed = 2.6, towerRaf = null;
+
+    function drawTower() {
+      if (!tctx) return;
+      const w = towerCanvas.width, h = towerCanvas.height;
+      tctx.fillStyle = '#0f172a';
+      tctx.fillRect(0, 0, w, h);
+      const blockH = 20;
+      const camOffset = Math.max(0, (towerBlocks.length - 7) * blockH);
+      towerBlocks.forEach((b, i) => {
+        const y = h - (i + 1) * blockH + camOffset;
+        if (y > h || y + blockH < 0) return;
+        tctx.fillStyle = `hsl(${(i * 22) % 360}, 78%, 58%)`;
+        tctx.fillRect(b.x, y, b.w, blockH - 2);
+      });
+      if (towerActive) {
+        const y = h - (towerBlocks.length + 1) * blockH + camOffset;
+        tctx.fillStyle = `hsl(${(towerBlocks.length * 22) % 360}, 85%, 64%)`;
+        tctx.fillRect(towerActive.x, y, towerActive.w, blockH - 2);
+      }
+      if (towerBestLabel) towerBestLabel.textContent = `최고 ${towerBest}층`;
+    }
+
+    function stepTower() {
+      if (!towerRunning || !towerActive) return;
+      towerActive.x += towerSpeed;
+      if (towerActive.x + towerActive.w >= towerCanvas.width) { towerActive.x = towerCanvas.width - towerActive.w; towerSpeed = -Math.abs(towerSpeed); }
+      if (towerActive.x <= 0) { towerActive.x = 0; towerSpeed = Math.abs(towerSpeed); }
+      drawTower();
+      towerRaf = requestAnimationFrame(stepTower);
+    }
+
+    function dropTowerBlock() {
+      if (!towerRunning) {
+        towerRunning = true;
+        towerBlocks = [{ x: 100, w: 120 }];
+        towerSpeed = 2.7;
+        towerActive = { x: 0, w: 120 };
+        if (towerBtn) towerBtn.textContent = '⬇️ 지금 쌓기! (화면 터치 가능)';
+        if (towerStatusText) towerStatusText.textContent = '1층 도전 중!';
+        stepTower();
+        return;
+      }
+      const prev = towerBlocks[towerBlocks.length - 1];
+      const left = Math.max(prev.x, towerActive.x);
+      const right = Math.min(prev.x + prev.w, towerActive.x + towerActive.w);
+      const overlap = right - left;
+      if (overlap <= 4) {
+        towerRunning = false;
+        cancelAnimationFrame(towerRaf);
+        const floors = towerBlocks.length - 1;
+        const earned = floors * 3;
+        state.coins += earned;
+        localStorage.setItem('rungo_coins', String(state.coins));
+        if (floors > towerBest) {
+          towerBest = floors;
+          localStorage.setItem('rungo_tower_best', String(towerBest));
+        }
+        pushArcadeScore('tower_ranking', 'rungo_tower_ranking', floors);
+        renderAll();
+        drawTower();
+        if (towerBtn) towerBtn.textContent = '🧱 다시 쌓기!';
+        if (towerStatusText) towerStatusText.textContent = `💥 무너졌어요! ${floors}층 성공 (+🪙${earned}코인)`;
+        playTone(220, 0.14, 'sawtooth', 0.08);
+        return;
+      }
+      towerBlocks.push({ x: left, w: overlap });
+      const floorsNow = towerBlocks.length - 1;
+      const dir = Math.random() < 0.5 ? 1 : -1;
+      towerSpeed = dir * Math.min(7.5, 2.7 + floorsNow * 0.22);
+      towerActive = { x: dir > 0 ? 0 : towerCanvas.width - overlap, w: overlap };
+      if (towerStatusText) towerStatusText.textContent = `🔥 ${floorsNow}층 성공! 계속 쌓아 보세요!`;
+      playTone(540 + Math.min(400, floorsNow * 25), 0.07);
+    }
+
+    if (towerBtn) towerBtn.addEventListener('click', dropTowerBlock);
+    if (towerCanvas) towerCanvas.addEventListener('pointerdown', (e) => { if (towerRunning) { e.preventDefault(); dropTowerBlock(); } });
+    towerBlocks = [{ x: 100, w: 120 }];
+    drawTower();
+
+    // 3) Hi-Lo Card Streak
+    const hiloCurEl = document.getElementById('hiloCurrentCard');
+    const hiloNextEl = document.getElementById('hiloNextCard');
+    const hiloResEl = document.getElementById('hiloResultText');
+    const hiloStreakEl = document.getElementById('hiloStreakLabel');
+    const hiloLowBtn = document.getElementById('hiloLowBtn');
+    const hiloHighBtn = document.getElementById('hiloHighBtn');
+    const hiloCashBtn = document.getElementById('hiloCashoutBtn');
+    const hiloBetChips = document.querySelectorAll('.hilo-bet-chip');
+    const CARD_SUITS = ['♠️', '♥️', '♦️', '♣️'];
+    const CARD_NAMES = { 1:'A', 11:'J', 12:'Q', 13:'K' };
+    let hiloBet = 10, hiloStreak = 0, hiloBest = Number(localStorage.getItem('rungo_hilo_best') || 0), hiloPot = 0;
+    let hiloCurVal = 7;
+
+    function fmtCard(v) {
+      const suit = CARD_SUITS[Math.floor(Math.random() * 4)];
+      return `${suit}${CARD_NAMES[v] || v}`;
+    }
+    function updateHiloUI() {
+      hiloBetChips.forEach(c => c.classList.toggle('active', Number(c.dataset.bet) === hiloBet));
+      if (hiloStreakEl) hiloStreakEl.textContent = `현재 연승 ${hiloStreak} · 최고 ${hiloBest}연승`;
+      if (hiloCashBtn) {
+        hiloCashBtn.style.display = hiloPot > 0 ? 'inline-flex' : 'none';
+        hiloCashBtn.textContent = `💰 ${hiloPot}코인 챙기고 멈추기`;
+      }
+    }
+    if (hiloCurEl) hiloCurEl.textContent = fmtCard(hiloCurVal);
+    hiloBetChips.forEach(c => c.addEventListener('click', () => {
+      if (hiloStreak > 0) { showToast('연승 중엔 배팅금을 바꿀 수 없어요!'); return; }
+      hiloBet = Number(c.dataset.bet) || 10;
+      updateHiloUI();
+    }));
+
+    function playHilo(guessHigh) {
+      if (hiloStreak === 0) {
+        if (state.coins < hiloBet) { showToast('코인이 부족해요!'); return; }
+        state.coins -= hiloBet;
+        localStorage.setItem('rungo_coins', String(state.coins));
+        hiloPot = hiloBet;
+      }
+      let nextVal = 1 + Math.floor(Math.random() * 13);
+      while (nextVal === hiloCurVal) nextVal = 1 + Math.floor(Math.random() * 13);
+      if (hiloNextEl) hiloNextEl.textContent = fmtCard(nextVal);
+      const win = guessHigh ? (nextVal > hiloCurVal) : (nextVal < hiloCurVal);
+      if (win) {
+        hiloStreak++;
+        hiloPot = Math.round(hiloPot * 1.7);
+        if (hiloStreak > hiloBest) {
+          hiloBest = hiloStreak;
+          localStorage.setItem('rungo_hilo_best', String(hiloBest));
+        }
+        hiloCurVal = nextVal;
+        if (hiloCurEl) hiloCurEl.textContent = fmtCard(hiloCurVal);
+        if (hiloResEl) hiloResEl.textContent = `🎉 ${hiloStreak}연승! 현재 상금 ${hiloPot}코인 (계속 도전하거나 챙기세요!)`;
+        playTone(900 + hiloStreak * 40, 0.1);
+      } else {
+        hiloStreak = 0;
+        hiloPot = 0;
+        hiloCurVal = nextVal;
+        if (hiloCurEl) hiloCurEl.textContent = fmtCard(hiloCurVal);
+        if (hiloResEl) hiloResEl.textContent = `💥 빗나갔어요! 다시 도전해 보세요.`;
+        playTone(220, 0.14, 'sawtooth', 0.08);
+      }
+      renderAll();
+      updateHiloUI();
+    }
+    if (hiloHighBtn) hiloHighBtn.addEventListener('click', () => playHilo(true));
+    if (hiloLowBtn) hiloLowBtn.addEventListener('click', () => playHilo(false));
+    if (hiloCashBtn) hiloCashBtn.addEventListener('click', () => {
+      if (hiloPot <= 0) return;
+      state.coins += hiloPot;
+      localStorage.setItem('rungo_coins', String(state.coins));
+      if (hiloResEl) hiloResEl.textContent = `💰 ${hiloPot}코인 안전하게 챙겼어요!`;
+      hiloPot = 0;
+      hiloStreak = 0;
+      renderAll();
+      updateHiloUI();
+      playTone(1040, 0.12);
+    });
+    updateHiloUI();
 
     // Init
     renderAll();
     drawIdleFrame();
+    renderArcadeRankings();
     syncRankingsFromCloud();
+    syncArcadeFromCloud('mole_ranking', 'rungo_mole_ranking');
+    syncArcadeFromCloud('tower_ranking', 'rungo_tower_ranking');
     if (state.nickname && state.nickname !== '플레이어' && state.bestDist > 0) {
       pushRunScoreToCloud({ name: state.nickname, dist: state.bestDist, coins: state.todayCoins || 0, date: state.todayDate });
     }
-    setInterval(syncRankingsFromCloud, 15000);
+    setInterval(() => {
+      syncRankingsFromCloud();
+      syncArcadeFromCloud('mole_ranking', 'rungo_mole_ranking');
+      syncArcadeFromCloud('tower_ranking', 'rungo_tower_ranking');
+    }, 15000);
   </script>
 </body>
 </html>
