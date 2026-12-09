@@ -1060,7 +1060,11 @@
       { id: 'deer', name: '왕관 사슴이', emoji: '🦌', price: 0, desc: '기본 러너! 반짝이는 금관 착용', body: '#fff8f0', ear: '#e6c29f', accent: '#f59e0b' },
       { id: 'dragon', name: '꼬마 드래곤', emoji: '🐲', price: 150, desc: '불꽃 날개로 힘차게 달려요', body: '#ef4444', ear: '#fbbf24', accent: '#fde047' },
       { id: 'cheetah', name: '번개 치타', emoji: '🐆', price: 350, desc: '날렵한 황금빛 질주 본능', body: '#fbbf24', ear: '#78350f', accent: '#38bdf8' },
-      { id: 'cat', name: '우주 고양이', emoji: '🐱', price: 600, desc: '보라빛 헬멧을 쓴 냥이', body: '#c4b5fd', ear: '#7c3aed', accent: '#34d399' }
+      { id: 'cat', name: '우주 고양이', emoji: '🐱', price: 600, desc: '보라빛 헬멧을 쓴 냥이', body: '#c4b5fd', ear: '#7c3aed', accent: '#34d399' },
+      { id: 'frogboy', name: '개구리 후드 꼬마', emoji: '🐸', price: 250, desc: '졸린 눈 개구리 후드 쓴 장난꾸러기', body: '#84cc16', ear: '#65a30d', accent: '#bef264' },
+      { id: 'sockboy', name: '흰 양말 꼬마', emoji: '🧦', price: 450, desc: '포근한 큰 흰 양말 속에 쏙!', body: '#ffffff', ear: '#fca5a5', accent: '#e2e8f0' },
+      { id: 'pajamaboy', name: '잠옷 베개 꼬마', emoji: '🛌', price: 750, desc: '삼각무늬 파자마에 베개 꼭 안고 질주', body: '#bae6fd', ear: '#ef4444', accent: '#fef08a' },
+      { id: 'sheepboy', name: '복슬 양 꼬마', emoji: '🐏', price: 1000, desc: '복슬복슬 크림 양털과 황금 뿔', body: '#fef3c7', ear: '#f59e0b', accent: '#fde68a' }
     ];
 
     const RODS = [
@@ -2324,6 +2328,119 @@
         ctx.fillStyle = '#0f172a';
         ctx.beginPath(); ctx.arc(8.5, -14, 1.5, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.arc(20, -9, 2.2, 0, Math.PI * 2); ctx.fill();
+      } else if (sk.id === 'frogboy') {
+        ctx.lineJoin = 'round'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.4;
+        // Green frog suit torso + white belly
+        ctx.fillStyle = '#84cc16';
+        ctx.beginPath(); ctx.roundRect(-14, 0, 28, 18, 8); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.ellipse(2, 9, 8, 7, 0, 0, Math.PI * 2); ctx.fill();
+        // Green frog hood
+        ctx.fillStyle = '#84cc16';
+        ctx.beginPath(); ctx.arc(0, -14, 19, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Two sleepy frog eyes on top of hood
+        ctx.fillStyle = '#84cc16';
+        ctx.beginPath(); ctx.arc(-9, -31, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(9, -31, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(-9, -30, 4.2, 0, Math.PI * 2); ctx.arc(9, -30, 4.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(-9, -29.5, 1.8, 0, Math.PI * 2); ctx.arc(9, -29.5, 1.8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#84cc16';
+        ctx.fillRect(-13.5, -35.5, 9, 4.5); ctx.fillRect(4.5, -35.5, 9, 4.5);
+        // Cute round peach face
+        ctx.fillStyle = '#fed7aa';
+        ctx.beginPath(); ctx.ellipse(2, -13, 14, 12.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(11, -10, 7, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+        // Thick eyebrows + big round eyes
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-4, -20); ctx.quadraticCurveTo(0, -23, 4, -20); ctx.moveTo(6, -20); ctx.quadraticCurveTo(10, -23, 13, -20); ctx.stroke();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(1, -14, 3.6, 0, Math.PI * 2); ctx.arc(10, -14, 3.6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(1.5, -14.5, 1.4, 0, Math.PI * 2); ctx.arc(10.5, -14.5, 1.4, 0, Math.PI * 2); ctx.fill();
+      } else if (sk.id === 'sockboy') {
+        ctx.lineJoin = 'round'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.4;
+        // Big cozy white sock body
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(-15, -30); ctx.lineTo(14, -30); ctx.lineTo(15, 2);
+        ctx.quadraticCurveTo(22, 10, 14, 17); ctx.lineTo(-15, 17);
+        ctx.quadraticCurveTo(-22, 13, -15, 4); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        // Sock cuff lines
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(-10, -27); ctx.lineTo(-10, -23); ctx.moveTo(-2, -27); ctx.lineTo(-2, -23); ctx.moveTo(6, -27); ctx.lineTo(6, -23); ctx.stroke();
+        // Cute face peeking out
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.2;
+        ctx.fillStyle = '#fed7aa';
+        ctx.beginPath(); ctx.ellipse(1, -13, 12.5, 11.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Hair + thick brows + wide mouth
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(0, -22, 6, Math.PI, Math.PI * 2); ctx.fill();
+        ctx.lineWidth = 2.8; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-5, -19); ctx.lineTo(0, -21); ctx.moveTo(4, -21); ctx.lineTo(9, -19); ctx.stroke();
+        ctx.beginPath(); ctx.arc(-1, -14, 3.1, 0, Math.PI * 2); ctx.arc(7, -14, 3.1, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(-0.5, -14.5, 1.2, 0, Math.PI * 2); ctx.arc(7.5, -14.5, 1.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#991b1b';
+        ctx.beginPath(); ctx.ellipse(3, -6, 5.5, 4, 0, 0, Math.PI * 2); ctx.fill();
+      } else if (sk.id === 'pajamaboy') {
+        ctx.lineJoin = 'round'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.3;
+        // Mint-blue pajama body + geometric triangles
+        ctx.fillStyle = '#bae6fd';
+        ctx.beginPath(); ctx.roundRect(-14, 0, 28, 18, 8); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath(); ctx.moveTo(-10, 4); ctx.lineTo(-3, 8); ctx.lineTo(-9, 13); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath(); ctx.moveTo(2, 3); ctx.lineTo(8, 7); ctx.lineTo(3, 12); ctx.closePath(); ctx.fill();
+        // Hugging white pillow in front
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.roundRect(2, -2, 16, 15, 5); ctx.fill(); ctx.stroke();
+        // Nightcap with red pom-pom
+        ctx.fillStyle = '#bae6fd';
+        ctx.beginPath(); ctx.moveTo(-14, -18); ctx.quadraticCurveTo(-24, -30, -27, -20); ctx.lineTo(-10, -26); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath(); ctx.arc(-28, -20, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Peach head + face
+        ctx.fillStyle = '#fed7aa';
+        ctx.beginPath(); ctx.ellipse(1, -13, 13.5, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(-1, -23, 6, Math.PI, Math.PI * 2); ctx.fill();
+        ctx.lineWidth = 3; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-5, -19); ctx.lineTo(0, -21); ctx.moveTo(4, -21); ctx.lineTo(9, -19); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, -14, 3.2, 0, Math.PI * 2); ctx.arc(8, -14, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(0.5, -14.5, 1.2, 0, Math.PI * 2); ctx.arc(8.5, -14.5, 1.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#be123c';
+        ctx.beginPath(); ctx.ellipse(5, -6, 3, 2.2, 0, 0, Math.PI * 2); ctx.fill();
+      } else if (sk.id === 'sheepboy') {
+        ctx.lineJoin = 'round'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.4;
+        // Fluffy cream sheep body
+        ctx.fillStyle = '#fef3c7';
+        ctx.beginPath(); ctx.roundRect(-14, 0, 28, 18, 8); ctx.fill(); ctx.stroke();
+        // Fluffy sheep wool hood
+        ctx.fillStyle = '#fef3c7';
+        const puffs = [[-12,-22,8],[0,-28,9],[11,-22,8],[-15,-12,7],[14,-11,7],[-10,-3,7]];
+        puffs.forEach(([px, py, pr]) => { ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); });
+        // Curled golden ram horns
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath(); ctx.arc(-14, -22, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(13, -22, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(-14, -22, 3, 0, Math.PI * 1.4); ctx.stroke();
+        ctx.beginPath(); ctx.arc(13, -22, 3, 0, Math.PI * 1.4); ctx.stroke();
+        // Cute peach face
+        ctx.lineWidth = 2.2;
+        ctx.fillStyle = '#fed7aa';
+        ctx.beginPath(); ctx.ellipse(2, -13, 12.5, 11.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#0f172a'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-4, -19); ctx.lineTo(1, -21); ctx.moveTo(5, -21); ctx.lineTo(10, -19); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, -13, 3.3, 0, Math.PI * 2); ctx.arc(8, -13, 3.3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(0.5, -13.5, 1.3, 0, Math.PI * 2); ctx.arc(8.5, -13.5, 1.3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#be123c';
+        ctx.beginPath(); ctx.ellipse(4, -5, 2.5, 2, 0, 0, Math.PI * 2); ctx.fill();
       } else {
         // Dragon wings behind torso
         if (sk.id === 'dragon') {
@@ -2865,6 +2982,27 @@
         fctx.beginPath(); fctx.arc(-5, -14, 2, 0, Math.PI * 2); fctx.arc(-4, 6, 2, 0, Math.PI * 2); fctx.fill();
         fctx.beginPath(); fctx.moveTo(9, -10); fctx.lineTo(14, -4); fctx.stroke();
         fctx.fillStyle = '#38bdf8'; fctx.beginPath(); fctx.ellipse(8, -13, 3.5, 2.5, 0, 0, Math.PI * 2); fctx.fill(); fctx.stroke();
+      } else if (sk.id === 'frogboy' || sk.id === 'sockboy' || sk.id === 'pajamaboy' || sk.id === 'sheepboy') {
+        fctx.lineJoin = 'round'; fctx.strokeStyle = '#0f172a'; fctx.lineWidth = 2.4;
+        const suitCol = sk.id === 'frogboy' ? '#84cc16' : sk.id === 'sockboy' ? '#ffffff' : sk.id === 'pajamaboy' ? '#bae6fd' : '#fef3c7';
+        fctx.fillStyle = suitCol;
+        fctx.beginPath(); fctx.roundRect(-14, -1, 28, 19, 8); fctx.fill(); fctx.stroke();
+        fctx.beginPath(); fctx.arc(0, -14, 17, 0, Math.PI * 2); fctx.fill(); fctx.stroke();
+        if (sk.id === 'frogboy') {
+          fctx.beginPath(); fctx.arc(-8, -29, 5.5, 0, Math.PI * 2); fctx.arc(8, -29, 5.5, 0, Math.PI * 2); fctx.fill(); fctx.stroke();
+          fctx.fillStyle = '#ffffff'; fctx.beginPath(); fctx.arc(-8, -28.5, 3, 0, Math.PI * 2); fctx.arc(8, -28.5, 3, 0, Math.PI * 2); fctx.fill();
+        } else if (sk.id === 'sheepboy') {
+          fctx.fillStyle = '#f59e0b';
+          fctx.beginPath(); fctx.arc(-13, -20, 5.5, 0, Math.PI * 2); fctx.arc(13, -20, 5.5, 0, Math.PI * 2); fctx.fill(); fctx.stroke();
+        } else if (sk.id === 'pajamaboy') {
+          fctx.fillStyle = '#ef4444'; fctx.beginPath(); fctx.arc(-16, -24, 4, 0, Math.PI * 2); fctx.fill(); fctx.stroke();
+        }
+        fctx.fillStyle = '#fed7aa';
+        fctx.beginPath(); fctx.ellipse(2, -13, 12.5, 11.5, 0, 0, Math.PI * 2); fctx.fill(); fctx.stroke();
+        fctx.fillStyle = '#0f172a';
+        fctx.beginPath(); fctx.arc(0, -13, 3, 0, Math.PI * 2); fctx.arc(8, -13, 3, 0, Math.PI * 2); fctx.fill();
+        fctx.fillStyle = '#ffffff';
+        fctx.beginPath(); fctx.arc(0.5, -13.5, 1.1, 0, Math.PI * 2); fctx.arc(8.5, -13.5, 1.1, 0, Math.PI * 2); fctx.fill();
       } else {
         fctx.fillStyle = sk.body;
         fctx.beginPath(); fctx.roundRect(-14, 0, 28, 18, 8); fctx.fill();
