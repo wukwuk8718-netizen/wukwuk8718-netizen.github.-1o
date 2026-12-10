@@ -7,7 +7,7 @@
   var q = new URLSearchParams(location.search);
   var skin = q.get('skin') || 'deer';
   var theme = q.get('theme') || 'meadow';
-  localStorage.setItem('rungo_nickname', '플레이어');
+  var nick = q.get('nick');
   localStorage.setItem('rungo_skin', skin);
   localStorage.setItem('rungo_theme', theme);
   localStorage.setItem('rungo_coins', '2500');
@@ -15,6 +15,7 @@
   localStorage.setItem('rungo_owned_themes', JSON.stringify(['meadow', 'beach', 'night', 'spring', 'camp', 'aurora']));
   localStorage.setItem('rungo_owned_rods', JSON.stringify(['wood', 'carbon', 'gold', 'plasma']));
   localStorage.setItem('rungo_rod', 'gold');
+  localStorage.setItem('rungo_nickname', nick || '플레이어');
   location.replace('./index.html?p=' + skin + '-' + theme);
 </script>
 </body>
