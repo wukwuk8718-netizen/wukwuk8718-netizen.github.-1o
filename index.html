@@ -3845,6 +3845,21 @@
         }
         renderAll();
         if (typeof renderArcadeRankings === 'function') renderArcadeRankings();
+        if (state.nickname && state.nickname !== '플레이어') {
+          try {
+            const ovRes = await fetch(`${FB_DB_URL}/coin_overrides/${fbSafeKey(state.nickname)}.json`);
+            if (ovRes.ok) {
+              const ov = await ovRes.json();
+              if (ov && typeof ov.coins === 'number' && ov.tag && localStorage.getItem('rungo_coin_ov_tag') !== String(ov.tag)) {
+                state.coins = ov.coins;
+                localStorage.setItem('rungo_coins', String(state.coins));
+                localStorage.setItem('rungo_coin_ov_tag', String(ov.tag));
+                renderAll();
+                showToast(`🪙 보유 코인이 ${ov.coins}코인으로 조정되었어요`);
+              }
+            }
+          } catch (e) {}
+        }
       } catch (e) {}
     }
 
