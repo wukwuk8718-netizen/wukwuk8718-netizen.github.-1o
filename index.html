@@ -689,6 +689,45 @@
       transform: translateX(-50%) translateY(0);
     }
 
+    /* Ranking range tabs (누적 / 오늘) */
+    .rank-tabs {
+      display: flex;
+      gap: 4px;
+      padding: 4px;
+      margin-bottom: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .rank-tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: 'Jua', 'Pretendard', sans-serif;
+      font-size: 13px;
+      padding: 7px 8px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .rank-tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.09);
+    }
+
+    .daily-rank-note {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin: -4px 0 8px;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
     .confirm-box {
       margin-top: 10px;
       padding: 12px;
@@ -796,6 +835,11 @@
               <button class="btn btn-small btn-outline" id="shareBestBtn" type="button">📤 내 기록 공유</button>
             </div>
             <div id="shareTextBox" style="display:none; margin-bottom:10px; padding:10px 12px; border-radius:12px; background:var(--surface-soft); border:1px solid var(--border); font-size:13px; white-space:pre-line; user-select:text; -webkit-user-select:text;"></div>
+            <div class="rank-tabs" id="runRankTabs">
+              <button class="rank-tab-btn active" type="button" data-rank-range="all">🏆 누적 랭킹</button>
+              <button class="rank-tab-btn" type="button" data-rank-range="daily">📅 오늘의 랭킹</button>
+            </div>
+            <div class="daily-rank-note" id="runDailyNote" style="display:none;"><span id="runDailyDate"></span><span>한국시간 자정에 새로 시작</span></div>
             <div id="rankingList"></div>
           </div>
         </div>
@@ -984,7 +1028,7 @@
     <div class="card">
       <div class="card-title">
         <span>🎲 주사위 확률 도박</span>
-        <span style="font-size:12px; color:var(--text-muted);">홀짝/대소 2배 · 숫자 5배</span>
+        <span style="font-size:12px; color:var(--text-muted);">홀짝/대소 1.9배 · 숫자 5배</span>
       </div>
       <div style="display:flex; flex-direction:column; align-items:center; gap:12px;">
         <div id="diceFaceDisplay" style="width:76px; height:76px; border-radius:20px; background:var(--surface-soft); border:2px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:42px; font-weight:800; box-shadow:var(--shadow);">🎲</div>
@@ -995,10 +1039,10 @@
           <button class="btn btn-small btn-outline dice-bet-chip" data-bet="100" type="button">100🪙</button>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:center;" id="dicePickChips">
-          <button class="btn btn-small btn-outline dice-pick-chip" data-pick="odd" type="button">홀 (2배)</button>
-          <button class="btn btn-small btn-outline dice-pick-chip" data-pick="even" type="button">짝 (2배)</button>
-          <button class="btn btn-small btn-outline dice-pick-chip" data-pick="high" type="button">4~6 (2배)</button>
-          <button class="btn btn-small btn-outline dice-pick-chip" data-pick="low" type="button">1~3 (2배)</button>
+          <button class="btn btn-small btn-outline dice-pick-chip" data-pick="odd" type="button">홀 (1.9배)</button>
+          <button class="btn btn-small btn-outline dice-pick-chip" data-pick="even" type="button">짝 (1.9배)</button>
+          <button class="btn btn-small btn-outline dice-pick-chip" data-pick="high" type="button">4~6 (1.9배)</button>
+          <button class="btn btn-small btn-outline dice-pick-chip" data-pick="low" type="button">1~3 (1.9배)</button>
           <button class="btn btn-small btn-outline dice-pick-chip" data-pick="1" type="button">1 (5배)</button>
           <button class="btn btn-small btn-outline dice-pick-chip" data-pick="2" type="button">2 (5배)</button>
           <button class="btn btn-small btn-outline dice-pick-chip" data-pick="3" type="button">3 (5배)</button>
@@ -1029,8 +1073,12 @@
           <button class="btn btn-outline mole-hole" data-idx="7" type="button" style="height:68px; font-size:28px; padding:0;">🕳️</button>
           <button class="btn btn-outline mole-hole" data-idx="8" type="button" style="height:68px; font-size:28px; padding:0;">🕳️</button>
         </div>
-        <div id="moleStatusText" style="font-size:13px; font-weight:700; text-align:center;">두더지(+1점)·황금두더지(+5점) 잡고, 폭탄(💣)은 피하세요!</div>
-        <button class="btn btn-gold" id="startMoleBtn" type="button" style="max-width:240px;">🔨 30초 두더지 시작!</button>
+        <div id="moleStatusText" style="font-size:13px; font-weight:700; text-align:center;">두더지(+1점)·황금두더지(+5점) 잡고, 폭탄(💣)은 피하세요! 참가비 20코인</div>
+        <button class="btn btn-gold" id="startMoleBtn" type="button" style="max-width:240px;">🔨 20코인 내고 30초 두더지 시작!</button>
+        <div class="rank-tabs" style="width:100%; max-width:270px; margin-top:4px;" data-arcade-tabs="mole_ranking">
+          <button class="rank-tab-btn active" type="button" data-arcade-range="all">누적</button>
+          <button class="rank-tab-btn" type="button" data-arcade-range="daily">오늘</button>
+        </div>
         <div id="moleRankingList" class="mission-list" style="width:100%; margin-top:4px;"></div>
       </div>
     </div>
@@ -1043,8 +1091,12 @@
       </div>
       <div style="display:flex; flex-direction:column; align-items:center; gap:10px;">
         <canvas id="towerCanvas" width="320" height="240" style="width:100%; max-width:320px; height:auto; border-radius:14px; border:1px solid var(--border); background:#0f172a; touch-action:manipulation;"></canvas>
-        <div id="towerStatusText" style="font-size:13px; font-weight:700; text-align:center;">좌우로 움직이는 블록을 타이밍 맞춰 쌓으세요! (층당 +3코인)</div>
-        <button class="btn btn-primary" id="towerActionBtn" type="button" style="max-width:240px;">🧱 타워 시작하기!</button>
+        <div id="towerStatusText" style="font-size:13px; font-weight:700; text-align:center;">좌우로 움직이는 블록을 타이밍 맞춰 쌓으세요! (참가비 10코인 · 층당 +4코인)</div>
+        <button class="btn btn-primary" id="towerActionBtn" type="button" style="max-width:240px;">🧱 10코인 내고 타워 시작하기!</button>
+        <div class="rank-tabs" style="width:100%; max-width:270px; margin-top:4px;" data-arcade-tabs="tower_ranking">
+          <button class="rank-tab-btn active" type="button" data-arcade-range="all">누적</button>
+          <button class="rank-tab-btn" type="button" data-arcade-range="daily">오늘</button>
+        </div>
         <div id="towerRankingList" class="mission-list" style="width:100%; margin-top:4px;"></div>
       </div>
     </div>
@@ -1128,7 +1180,11 @@
       { id: 'frogboy', name: '개구리 후드 꼬마', emoji: '🐸', price: 250, desc: '졸린 눈 개구리 후드 쓴 장난꾸러기', body: '#84cc16', ear: '#65a30d', accent: '#bef264' },
       { id: 'sockboy', name: '흰 양말 꼬마', emoji: '🧦', price: 450, desc: '포근한 큰 흰 양말 속에 쏙!', body: '#ffffff', ear: '#fca5a5', accent: '#e2e8f0' },
       { id: 'pajamaboy', name: '잠옷 베개 꼬마', emoji: '🛌', price: 750, desc: '삼각무늬 파자마에 베개 꼭 안고 질주', body: '#bae6fd', ear: '#ef4444', accent: '#fef08a' },
-      { id: 'sheepboy', name: '복슬 양 꼬마', emoji: '🐏', price: 1000, desc: '복슬복슬 크림 양털과 황금 뿔', body: '#fef3c7', ear: '#f59e0b', accent: '#fde68a' }
+      { id: 'sheepboy', name: '복슬 양 꼬마', emoji: '🐏', price: 1000, desc: '복슬복슬 크림 양털과 황금 뿔', body: '#fef3c7', ear: '#f59e0b', accent: '#fde68a' },
+      { id: 'bunnyhood', name: '토끼 후드 꼬마', emoji: '🐰', price: 400, desc: '긴 귀가 폴짝이는 포근한 흰 토끼 후드', body: '#f8fafc', ear: '#fda4af', accent: '#fbcfe8' },
+      { id: 'chickrain', name: '병아리 우비 꼬마', emoji: '🐤', price: 550, desc: '노란 우비 쓰고 비 오는 날에도 질주', body: '#facc15', ear: '#f97316', accent: '#fde047' },
+      { id: 'berryberet', name: '딸기 베레모 꼬마', emoji: '🍓', price: 800, desc: '새콤달콤 딸기 베레모와 초록 잎', body: '#fecdd3', ear: '#e11d48', accent: '#22c55e' },
+      { id: 'bearcub', name: '아기 곰돌이', emoji: '🐻', price: 1200, desc: '동글동글 갈색 곰 후드, 꿀단지도 쏙', body: '#c58a52', ear: '#8b5a2b', accent: '#fbbf24' }
     ];
 
     const RODS = [
@@ -1139,9 +1195,12 @@
     ];
 
     const THEMES = [
-      { id: 'meadow', name: '햇살 초원', emoji: '🌿', price: 0, desc: '상쾌한 초록 언덕 트랙', skyTop: '#9bd8ff', skyBot: '#e8f7ff', hill: '#7cd04f', ground: '#56ab2f', groundLine: '#3d821c' },
-      { id: 'beach', name: '강릉 노을 바다', emoji: '🌊', price: 300, desc: '노을 지는 동해 해변길', skyTop: '#fb923c', skyBot: '#fef08a', hill: '#38bdf8', ground: '#fde68a', groundLine: '#d97706' },
-      { id: 'night', name: '별빛 나이트', emoji: '🌙', price: 650, desc: '반짝이는 밤하늘 러닝', skyTop: '#0f172a', skyBot: '#312e81', hill: '#1e293b', ground: '#334155', groundLine: '#818cf8' }
+      { id: 'meadow', name: '햇살 초원', emoji: '🌿', price: 0, desc: '상쾌한 초록 언덕 트랙', skyTop: '#9bd8ff', skyBot: '#e8f7ff', hill: '#7cd04f', ground: '#56ab2f', groundLine: '#3d821c', seaTop: '#38bdf8', seaBot: '#0369a1', deco: 'grass' },
+      { id: 'beach', name: '강릉 노을 바다', emoji: '🌊', price: 300, desc: '노을 지는 동해 해변길', skyTop: '#fb923c', skyBot: '#fef08a', hill: '#38bdf8', ground: '#fde68a', groundLine: '#d97706', seaTop: '#fbbf24', seaBot: '#0e7490', deco: 'beach' },
+      { id: 'night', name: '별빛 나이트', emoji: '🌙', price: 650, desc: '반짝이는 밤하늘 러닝', skyTop: '#0f172a', skyBot: '#312e81', hill: '#1e293b', ground: '#334155', groundLine: '#818cf8', seaTop: '#312e81', seaBot: '#0b1026', deco: 'night' },
+      { id: 'spring', name: '벚꽃 봄길', emoji: '🌸', price: 450, desc: '분홍 꽃잎이 흩날리는 봄 산책길', skyTop: '#bfe4ff', skyBot: '#ffe4ef', hill: '#f9a8d4', ground: '#bbf7d0', groundLine: '#65a30d', seaTop: '#7dd3fc', seaBot: '#0ea5e9', deco: 'spring' },
+      { id: 'camp', name: '달빛 캠핑장', emoji: '🏕️', price: 900, desc: '별 쏟아지는 밤, 모닥불 옆 달리기', skyTop: '#131c3a', skyBot: '#3b2a63', hill: '#23324a', ground: '#2f3b2a', groundLine: '#a3e635', seaTop: '#1e3a8a', seaBot: '#0b1220', deco: 'camp' },
+      { id: 'aurora', name: '오로라 빙원', emoji: '🌌', price: 1200, desc: '초록빛 오로라가 춤추는 얼음 들판', skyTop: '#071a2b', skyBot: '#0e3a4d', hill: '#bfe9f5', ground: '#e0f2fe', groundLine: '#38bdf8', seaTop: '#22d3ee', seaBot: '#0e7490', deco: 'aurora' }
     ];
 
     const MISSIONS = [
@@ -1207,6 +1266,159 @@
         rod: localStorage.getItem('rungo_rod') || 'wood',
         ownedRods: readJson('rungo_owned_rods', ['wood'])
       };
+    }
+
+    // ---------- Nickname Cloud Profile (Firebase Realtime Database) ----------
+    // 같은 닉네임으로 들어오면 어느 브라우저·기기에서든 코인/보유 아이템/장착 상태를 되살린다.
+    const FB_DB_URL = 'https://gieuneu-game-default-rtdb.firebaseio.com';
+    const PROFILE_LS_KEYS = [
+      'rungo_coins', 'rungo_xp', 'rungo_best_dist', 'rungo_total_runs',
+      'rungo_owned_skins', 'rungo_owned_themes', 'rungo_owned_rods',
+      'rungo_skin', 'rungo_theme', 'rungo_rod',
+      'rungo_shield_count', 'rungo_magnet_count', 'rungo_fish_caught'
+    ];
+    let cloudProfileReady = false;
+    let cloudProfileKey = '';
+    let profileSaveTimer = null;
+    let lastSavedProfileJson = '';
+    const _nativeSetItem = Storage.prototype.setItem;
+    try {
+      localStorage.setItem = function (k, v) {
+        _nativeSetItem.call(localStorage, k, v);
+        if (cloudProfileReady && PROFILE_LS_KEYS.indexOf(k) >= 0) scheduleProfileSave();
+      };
+    } catch (e) {}
+
+    function fbSafeKey(name) {
+      return encodeURIComponent((name || '플레이어').trim()).replace(/[.#$\[\]\/%]/g, '_').slice(0, 64) || 'player';
+    }
+
+    function profileSnapshot() {
+      return {
+        v: 1,
+        name: state.nickname,
+        coins: state.coins,
+        xp: state.xp,
+        bestDist: state.bestDist,
+        totalRuns: state.totalRuns,
+        ownedSkins: state.ownedSkins,
+        ownedThemes: state.ownedThemes,
+        ownedRods: state.ownedRods,
+        skin: state.skin,
+        theme: state.theme,
+        rod: state.rod,
+        shieldCount: state.shieldCount,
+        magnetCount: state.magnetCount,
+        fishCaught: state.fishCaught || {},
+        updatedAt: Date.now()
+      };
+    }
+
+    function applyProfile(p) {
+      if (!p || typeof p !== 'object') return;
+      const num = (v, d) => (typeof v === 'number' && isFinite(v) ? Math.round(v) : d);
+      const arrOf = (v, valid, d) => {
+        const src = Array.isArray(v) ? v : [];
+        const out = src.filter(id => valid.indexOf(id) >= 0);
+        return out.length ? Array.from(new Set(out)) : d.slice();
+      };
+      state.coins = Math.max(0, num(p.coins, state.coins));
+      state.xp = Math.max(0, num(p.xp, state.xp));
+      state.bestDist = Math.max(0, num(p.bestDist, state.bestDist));
+      state.totalRuns = Math.max(0, num(p.totalRuns, state.totalRuns));
+      state.ownedSkins = arrOf(p.ownedSkins, SKINS.map(s => s.id), state.ownedSkins);
+      state.ownedThemes = arrOf(p.ownedThemes, THEMES.map(t => t.id), state.ownedThemes);
+      state.ownedRods = arrOf(p.ownedRods, RODS.map(r => r.id), state.ownedRods);
+      if (SKINS.some(s => s.id === p.skin)) state.skin = p.skin;
+      if (THEMES.some(t => t.id === p.theme)) state.theme = p.theme;
+      if (RODS.some(r => r.id === p.rod)) state.rod = p.rod;
+      state.shieldCount = Math.max(0, num(p.shieldCount, state.shieldCount));
+      state.magnetCount = Math.max(0, num(p.magnetCount, state.magnetCount));
+      if (p.fishCaught && typeof p.fishCaught === 'object' && !Array.isArray(p.fishCaught)) {
+        const fc = {};
+        Object.keys(p.fishCaught).forEach(k => { const n = Number(p.fishCaught[k]); if (n > 0) fc[k] = n; });
+        state.fishCaught = fc;
+      }
+      // 화면·로컬 저장을 조용히 맞춘다(재저장 예약 없이)
+      const wasReady = cloudProfileReady;
+      cloudProfileReady = false;
+      const w = (k, v) => _nativeSetItem.call(localStorage, k, v);
+      w('rungo_coins', String(state.coins));
+      w('rungo_xp', String(state.xp));
+      w('rungo_best_dist', String(state.bestDist));
+      w('rungo_total_runs', String(state.totalRuns));
+      w('rungo_owned_skins', JSON.stringify(state.ownedSkins));
+      w('rungo_owned_themes', JSON.stringify(state.ownedThemes));
+      w('rungo_owned_rods', JSON.stringify(state.ownedRods));
+      w('rungo_skin', state.skin);
+      w('rungo_theme', state.theme);
+      w('rungo_rod', state.rod);
+      w('rungo_shield_count', String(state.shieldCount));
+      w('rungo_magnet_count', String(state.magnetCount));
+      w('rungo_fish_caught', JSON.stringify(state.fishCaught));
+      cloudProfileReady = wasReady;
+    }
+
+    async function fetchCloudProfile(name) {
+      if (!name || name === '플레이어') return null;
+      try {
+        const res = await fetch(`${FB_DB_URL}/profiles/${fbSafeKey(name)}.json`);
+        if (!res.ok) return null;
+        const data = await res.json();
+        return data && typeof data === 'object' ? data : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function scheduleProfileSave() {
+      if (!cloudProfileReady) return;
+      clearTimeout(profileSaveTimer);
+      profileSaveTimer = setTimeout(() => { saveProfileToCloud(); }, 900);
+    }
+
+    async function saveProfileToCloud() {
+      const nick = state.nickname;
+      if (!nick || nick === '플레이어') return;
+      try {
+        const body = profileSnapshot();
+        const sig = JSON.stringify([
+          body.coins, body.xp, body.bestDist, body.totalRuns,
+          body.ownedSkins, body.ownedThemes, body.ownedRods,
+          body.skin, body.theme, body.rod,
+          body.shieldCount, body.magnetCount, body.fishCaught
+        ]);
+        if (sig === lastSavedProfileJson) return;
+        const res = await fetch(`${FB_DB_URL}/profiles/${fbSafeKey(nick)}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        if (res.ok) {
+          lastSavedProfileJson = sig;
+          _nativeSetItem.call(localStorage, 'rungo_profile_ts', String(body.updatedAt));
+        }
+      } catch (e) {}
+    }
+
+    async function adoptProfile(name, opts) {
+      const options = opts || {};
+      if (!name || name === '플레이어') return;
+      if (!localStorage.getItem('rungo_nickname') && !options.force) return;
+      cloudProfileReady = false;
+      const key = fbSafeKey(name);
+      const remote = await fetchCloudProfile(name);
+      if (remote) {
+        const localTs = Number(localStorage.getItem('rungo_profile_ts') || 0);
+        const localNewer = cloudProfileKey === key && localTs > (Number(remote.updatedAt) || 0);
+        if (!localNewer) applyProfile(remote);
+      }
+      cloudProfileKey = key;
+      cloudProfileReady = true;
+      renderAll();
+      drawIdleFrame();
+      renderFishDex();
+      saveProfileToCloud();
     }
 
     let state = loadState();
@@ -1341,45 +1553,8 @@
       document.getElementById('missionList').innerHTML = MISSIONS.map(renderMissionHtml).join('');
       document.getElementById('quickMissions').innerHTML = MISSIONS.slice(0, 2).map(renderMissionHtml).join('');
 
-      // Ranking Board (safe textContent rendering)
-      const rankWrap = document.getElementById('rankingList');
-      if (rankWrap) {
-        rankWrap.innerHTML = '';
-        const list = Array.isArray(state.ranking) ? state.ranking : [];
-        if (list.length === 0) {
-          const empty = document.createElement('div');
-          empty.style.fontSize = '13px';
-          empty.style.color = 'var(--text-muted)';
-          empty.textContent = '아직 등록된 기록이 없어요. 첫 기록을 세워 보세요!';
-          rankWrap.appendChild(empty);
-        } else {
-          list.slice(0, 10).forEach((entry, idx) => {
-            const row = document.createElement('div');
-            row.className = 'mission-item';
-            const left = document.createElement('div');
-            left.className = 'mission-info';
-            const title = document.createElement('div');
-            title.className = 'mission-name';
-            const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}위`;
-            title.textContent = `${medal} ${entry.name || '플레이어'}`;
-            const sub = document.createElement('div');
-            sub.className = 'mission-sub';
-            sub.textContent = `${entry.date || ''}${entry.coins ? ` · 🪙${entry.coins}` : ''}`;
-            left.appendChild(title);
-            left.appendChild(sub);
-
-            const score = document.createElement('div');
-            score.style.fontWeight = '800';
-            score.style.fontSize = '15px';
-            score.style.color = 'var(--accent-dark)';
-            score.textContent = `${entry.dist || 0}m`;
-
-            row.appendChild(left);
-            row.appendChild(score);
-            rankWrap.appendChild(row);
-          });
-        }
-      }
+      // Ranking Board (누적 / 오늘의 랭킹)
+      renderRankingBoard();
 
       // Fishing Size Ranking Board (safe textContent rendering)
       const fishRankWrap = document.getElementById('fishRankingList');
@@ -1511,7 +1686,184 @@
       // Settings
       document.getElementById('nicknameInput').value = state.nickname;
       document.getElementById('soundToggleBtn').textContent = state.sound ? '켜짐' : '꺼짐';
+
+      // 코인·아이템이 바뀐 화면이면 닉네임 서버 저장을 예약
+      scheduleProfileSave();
     }
+
+    // ---------- Ranking board: 누적 / 오늘의 랭킹 (KST) ----------
+    let rankRange = 'all';
+    const DAILY_LS_KEY = 'rungo_daily_ranking';
+    let dailyData = { date: '', run: [], mole_ranking: [], tower_ranking: [] };
+    const arcadeRange = { mole_ranking: 'all', tower_ranking: 'all' };
+
+    function kstTodayStr() {
+      try {
+        return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date());
+      } catch (e) {
+        return todayStr();
+      }
+    }
+
+    function loadDailyLocal() {
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem(DAILY_LS_KEY) || 'null'); } catch (e) { saved = null; }
+      const today = kstTodayStr();
+      if (saved && saved.date === today) {
+        dailyData = {
+          date: today,
+          run: Array.isArray(saved.run) ? saved.run : [],
+          mole_ranking: Array.isArray(saved.mole_ranking) ? saved.mole_ranking : [],
+          tower_ranking: Array.isArray(saved.tower_ranking) ? saved.tower_ranking : []
+        };
+      } else {
+        dailyData = { date: today, run: [], mole_ranking: [], tower_ranking: [] };
+        persistDailyLocal();
+      }
+    }
+
+    function persistDailyLocal() {
+      try { localStorage.setItem(DAILY_LS_KEY, JSON.stringify(dailyData)); } catch (e) {}
+    }
+
+    function dailyListFor(node) {
+      if (node === 'run') return Array.isArray(dailyData.run) ? dailyData.run : [];
+      return Array.isArray(dailyData[node]) ? dailyData[node] : [];
+    }
+
+    function upsertDailyEntry(list, entry, scoreKey) {
+      if (!entry || !entry.name) return list;
+      const arr = Array.isArray(list) ? list.slice() : [];
+      const idx = arr.findIndex(r => r && r.name === entry.name);
+      if (idx >= 0) {
+        if ((entry[scoreKey] || 0) >= (arr[idx][scoreKey] || 0)) arr[idx] = Object.assign({}, arr[idx], entry);
+      } else {
+        arr.push(entry);
+      }
+      arr.sort((a, b) => (b[scoreKey] || 0) - (a[scoreKey] || 0));
+      return arr.slice(0, 20);
+    }
+
+    function renderRunRows(wrap, list, emptyText) {
+      wrap.innerHTML = '';
+      if (!Array.isArray(list) || list.length === 0) {
+        const empty = document.createElement('div');
+        empty.style.fontSize = '13px';
+        empty.style.color = 'var(--text-muted)';
+        empty.textContent = emptyText;
+        wrap.appendChild(empty);
+        return;
+      }
+      list.slice(0, 10).forEach((entry, idx) => {
+        const row = document.createElement('div');
+        row.className = 'mission-item';
+        const left = document.createElement('div');
+        left.className = 'mission-info';
+        const title = document.createElement('div');
+        title.className = 'mission-name';
+        const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}위`;
+        const isMe = entry.name === state.nickname;
+        title.textContent = `${medal} ${entry.name || '플레이어'}${isMe ? ' (나)' : ''}`;
+        const sub = document.createElement('div');
+        sub.className = 'mission-sub';
+        sub.textContent = `${entry.date || ''}${entry.coins ? ` · 🪙${entry.coins}` : ''}`;
+        left.appendChild(title);
+        left.appendChild(sub);
+        const score = document.createElement('div');
+        score.style.fontWeight = '800';
+        score.style.fontSize = '15px';
+        score.style.color = 'var(--accent-dark)';
+        score.textContent = `${entry.dist || 0}m`;
+        row.appendChild(left);
+        row.appendChild(score);
+        wrap.appendChild(row);
+      });
+    }
+
+    function renderRankingBoard() {
+      const wrap = document.getElementById('rankingList');
+      if (!wrap) return;
+      document.querySelectorAll('#runRankTabs .rank-tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-rank-range') === rankRange);
+      });
+      const note = document.getElementById('runDailyNote');
+      const dateEl = document.getElementById('runDailyDate');
+      if (note) note.style.display = rankRange === 'daily' ? 'flex' : 'none';
+      if (dateEl) dateEl.textContent = `📅 ${dailyData.date || kstTodayStr()} (KST)`;
+      if (rankRange === 'daily') {
+        renderRunRows(wrap, dailyListFor('run'), '오늘은 아직 기록이 없어요. 첫 기록을 세워 보세요!');
+      } else {
+        renderRunRows(wrap, Array.isArray(state.ranking) ? state.ranking : [], '아직 등록된 기록이 없어요. 첫 기록을 세워 보세요!');
+      }
+    }
+
+    async function pushDailyScore(node, entry, scoreKey) {
+      if (!entry || !entry.name || entry.name === '플레이어') return;
+      const today = kstTodayStr();
+      if (dailyData.date !== today) loadDailyLocal();
+      const key = node === 'run' ? 'run' : node;
+      dailyData[key] = upsertDailyEntry(dailyListFor(key), entry, scoreKey);
+      persistDailyLocal();
+      renderRankingBoard();
+      renderArcadeRankings();
+      try {
+        const base = `${FB_DB_URL}/daily_ranking/${today}/${node}/${fbSafeKey(entry.name)}.json`;
+        const curRes = await fetch(base);
+        const cur = curRes.ok ? await curRes.json() : null;
+        if (!cur || (entry[scoreKey] || 0) > (cur[scoreKey] || 0)) {
+          await fetch(base, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(entry)
+          });
+        }
+        syncDailyFromCloud();
+      } catch (e) {}
+    }
+
+    async function syncDailyFromCloud() {
+      const today = kstTodayStr();
+      try {
+        const res = await fetch(`${FB_DB_URL}/daily_ranking/${today}.json`);
+        if (!res.ok) return;
+        const raw = await res.json();
+        if (!raw || typeof raw !== 'object') return;
+        if (dailyData.date !== today) loadDailyLocal();
+        ['run', 'mole_ranking', 'tower_ranking'].forEach(node => {
+          const remote = raw[node];
+          if (!remote || typeof remote !== 'object') return;
+          const scoreKey = node === 'run' ? 'dist' : 'score';
+          let list = dailyListFor(node);
+          Object.keys(remote).forEach(k => {
+            const r = remote[k];
+            if (r && r.name) list = upsertDailyEntry(list, r, scoreKey);
+          });
+          dailyData[node] = list;
+        });
+        persistDailyLocal();
+        renderRankingBoard();
+        renderArcadeRankings();
+      } catch (e) {}
+    }
+
+    document.querySelectorAll('#runRankTabs .rank-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        rankRange = btn.getAttribute('data-rank-range') === 'daily' ? 'daily' : 'all';
+        renderRankingBoard();
+        if (rankRange === 'daily') syncDailyFromCloud();
+      });
+    });
+
+    document.querySelectorAll('[data-arcade-tabs] .rank-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const holder = btn.closest('[data-arcade-tabs]');
+        if (!holder) return;
+        const node = holder.getAttribute('data-arcade-tabs');
+        arcadeRange[node] = btn.getAttribute('data-arcade-range') === 'daily' ? 'daily' : 'all';
+        renderArcadeRankings();
+        if (arcadeRange[node] === 'daily') syncDailyFromCloud();
+      });
+    });
 
     // ---------- Actions ----------
     function claimMission(id) {
@@ -1659,6 +2011,7 @@
       localStorage.setItem('rungo_nickname', val);
       showToast('닉네임을 저장했어요!');
       renderAll();
+      adoptProfile(val, { force: true });
     });
 
     document.getElementById('soundToggleBtn').addEventListener('click', () => {
@@ -1676,6 +2029,7 @@
     });
 
     document.getElementById('confirmResetBtn').addEventListener('click', () => {
+      const oldProfileKey = cloudProfileKey || (state.nickname ? fbSafeKey(state.nickname) : '');
       const keys = [
         'rungo_nickname', 'rungo_coins', 'rungo_xp', 'rungo_best_dist',
         'rungo_total_runs', 'rungo_skin', 'rungo_theme', 'rungo_owned_skins',
@@ -1683,7 +2037,14 @@
         'rungo_today_date', 'rungo_today_dist', 'rungo_today_coins',
         'rungo_today_runs', 'rungo_missions_claimed', 'rungo_face_img', 'rungo_ranking', 'rungo_fish_caught', 'rungo_rod', 'rungo_owned_rods'
       ];
+      cloudProfileReady = false;
+      lastSavedProfileJson = '';
       keys.forEach(k => localStorage.removeItem(k));
+      _nativeSetItem.call(localStorage, 'rungo_profile_ts', '0');
+      if (oldProfileKey) {
+        fetch(`${FB_DB_URL}/profiles/${oldProfileKey}.json`, { method: 'DELETE' }).catch(() => {});
+      }
+      cloudProfileKey = '';
       state = loadState();
       syncCustomFaceImg();
       useShieldThisRun = false;
@@ -1891,6 +2252,7 @@
       if (typeof pushRunScoreToCloud === 'function') {
         pushRunScoreToCloud({ name: myName, dist: finalDist, coins: earnedCoins, date: state.todayDate });
       }
+      pushDailyScore('run', { name: myName, dist: finalDist, coins: earnedCoins, date: state.todayDate }, 'dist');
 
       localStorage.setItem('rungo_coins', String(state.coins));
       localStorage.setItem('rungo_xp', String(state.xp));
@@ -2052,21 +2414,100 @@
 
     function drawBackground() {
       const th = THEMES.find(t => t.id === state.theme) || THEMES[0];
+      const now = performance.now() / 1000;
       const grad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
       grad.addColorStop(0, th.skyTop);
       grad.addColorStop(1, th.skyBot);
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // Sun / Moon
-      ctx.fillStyle = th.id === 'night' ? '#fef08a' : 'rgba(255, 240, 150, 0.9)';
-      ctx.beginPath();
-      ctx.arc(540, 68, 28, 0, Math.PI * 2);
-      ctx.fill();
+      const isNight = th.deco === 'night' || th.deco === 'camp' || th.deco === 'aurora';
 
-      // Parallax Hills
+      // 별
+      if (isNight) {
+        for (let i = 0; i < 28; i++) {
+          const sx = (i * 173 + 41) % canvas.width;
+          const sy = 10 + ((i * 97) % 195);
+          const tw = 0.35 + 0.65 * Math.abs(Math.sin(now * 1.6 + i * 1.3));
+          ctx.globalAlpha = tw;
+          ctx.fillStyle = i % 5 === 0 ? '#fde68a' : '#ffffff';
+          ctx.beginPath();
+          ctx.arc(sx, sy, i % 4 === 0 ? 1.9 : 1.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // 오로라 리본
+      if (th.deco === 'aurora') {
+        ctx.save();
+        ctx.lineCap = 'round';
+        for (let b = 0; b < 3; b++) {
+          const alpha = 0.16 + b * 0.05;
+          ctx.strokeStyle = b === 0 ? `rgba(34, 211, 238, ${alpha})` : b === 1 ? `rgba(74, 222, 128, ${alpha})` : `rgba(167, 139, 250, ${alpha})`;
+          ctx.lineWidth = 26 - b * 6;
+          ctx.beginPath();
+          for (let x = -20; x <= canvas.width + 20; x += 22) {
+            const y = 58 + b * 26 + Math.sin(x * 0.012 + now * 0.7 + b * 1.4) * 22 + Math.sin(x * 0.03 - now * 0.5) * 6;
+            if (x === -20) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 해 / 달
+      if (th.deco === 'night' || th.deco === 'camp') {
+        ctx.fillStyle = 'rgba(254, 240, 138, 0.26)';
+        ctx.beginPath(); ctx.arc(542, 66, 40, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fef9c3';
+        ctx.beginPath(); ctx.arc(542, 66, 26, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = th.skyTop;
+        ctx.beginPath(); ctx.arc(530, 58, 23, 0, Math.PI * 2); ctx.fill();
+      } else if (th.deco === 'beach') {
+        ctx.fillStyle = 'rgba(255, 236, 150, 0.5)';
+        ctx.beginPath(); ctx.arc(520, 104, 52, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff7cc';
+        ctx.beginPath(); ctx.arc(520, 104, 34, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.fillStyle = 'rgba(255, 240, 150, 0.32)';
+        ctx.beginPath(); ctx.arc(540, 68, 42, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255, 246, 170, 0.95)';
+        ctx.beginPath(); ctx.arc(540, 68, 27, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // 구름
+      if (!isNight) {
+        ctx.fillStyle = th.deco === 'spring' ? 'rgba(255, 255, 255, 0.85)' : 'rgba(255, 255, 255, 0.72)';
+        const cloudShift = (world.scrollX * 0.08) % (canvas.width + 260);
+        [[110, 78, 1], [430, 52, 0.8], [600, 120, 0.62]].forEach(c => {
+          const cx0 = c[0], cy0 = c[1], sc = c[2];
+          let cx2 = (cx0 - cloudShift) % (canvas.width + 260);
+          if (cx2 < -160) cx2 += canvas.width + 260;
+          ctx.beginPath();
+          ctx.arc(cx2, cy0, 24 * sc, 0, Math.PI * 2);
+          ctx.arc(cx2 + 26 * sc, cy0 - 10 * sc, 30 * sc, 0, Math.PI * 2);
+          ctx.arc(cx2 + 58 * sc, cy0 + 2 * sc, 22 * sc, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      // 먼 언덕 (parallax)
+      const farOffset = (world.scrollX * 0.16) % 340;
       ctx.fillStyle = th.hill;
+      ctx.globalAlpha = isNight || th.deco === 'aurora' ? 0.45 : 0.55;
+      for (let i = -1; i < 4; i++) {
+        const hx = i * 340 - farOffset;
+        ctx.beginPath();
+        ctx.moveTo(hx, GROUND_Y);
+        ctx.quadraticCurveTo(hx + 170, GROUND_Y - 128, hx + 340, GROUND_Y);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // 가까운 언덕
       const offset = (world.scrollX * 0.25) % 320;
+      ctx.fillStyle = th.hill;
       for (let i = -1; i < 4; i++) {
         const hx = i * 320 - offset;
         ctx.beginPath();
@@ -2075,17 +2516,132 @@
         ctx.fill();
       }
 
-      // Ground
+      // 테마별 장식
+      drawRunDeco(th, now, offset);
+
+      // 바닥
       ctx.fillStyle = th.ground;
       ctx.fillRect(0, GROUND_Y, canvas.width, canvas.height - GROUND_Y);
       ctx.fillStyle = th.groundLine;
       ctx.fillRect(0, GROUND_Y, canvas.width, 6);
 
-      // Ground stripes
       const stripeOff = world.scrollX % 60;
-      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      ctx.fillStyle = th.deco === 'aurora' ? 'rgba(56, 189, 248, 0.4)' : 'rgba(255,255,255,0.22)';
       for (let x = -stripeOff; x < canvas.width; x += 60) {
         ctx.fillRect(x, GROUND_Y + 22, 26, 5);
+      }
+    }
+
+    function drawRunDeco(th, now, offset) {
+      if (th.deco === 'spring') {
+        // 벚꽃 나무
+        [120, 470].forEach(bx => {
+          const px = ((bx - offset * 0.9) % 700 + 700) % 700 - 30;
+          ctx.fillStyle = '#8b5a3c';
+          ctx.fillRect(px - 5, GROUND_Y - 58, 10, 58);
+          ctx.fillStyle = '#f9a8d4';
+          [[0, -70, 30], [-26, -56, 22], [26, -58, 22], [-12, -88, 20], [14, -84, 18]].forEach(p => {
+            ctx.beginPath(); ctx.arc(px + p[0], GROUND_Y + p[1], p[2], 0, Math.PI * 2); ctx.fill();
+          });
+          ctx.fillStyle = '#fbcfe8';
+          [[-18, -74, 12], [16, -72, 11], [0, -92, 10]].forEach(p => {
+            ctx.beginPath(); ctx.arc(px + p[0], GROUND_Y + p[1], p[2], 0, Math.PI * 2); ctx.fill();
+          });
+        });
+        // 흩날리는 꽃잎
+        for (let i = 0; i < 14; i++) {
+          const t = (now * 0.35 + i * 0.37) % 1;
+          const px = ((i * 97 + now * 28) % (canvas.width + 60)) - 30;
+          const py = t * (GROUND_Y - 40) + 16;
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.rotate(now * 1.2 + i);
+          ctx.fillStyle = i % 3 === 0 ? '#fbcfe8' : '#f9a8d4';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 5, 2.6, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      } else if (th.deco === 'camp') {
+        // 텐트와 모닥불
+        [90, 380, 560].forEach((bx, i) => {
+          const px = ((bx - offset * 0.8) % 700 + 700) % 700 - 30;
+          if (i === 1) {
+            ctx.fillStyle = '#78350f';
+            ctx.fillRect(px - 12, GROUND_Y - 10, 24, 6);
+            const flick = 1 + Math.sin(now * 7 + i) * 0.16;
+            ctx.fillStyle = '#f97316';
+            ctx.beginPath();
+            ctx.moveTo(px - 10, GROUND_Y - 10);
+            ctx.quadraticCurveTo(px - 4, GROUND_Y - 40 * flick, px, GROUND_Y - 48 * flick);
+            ctx.quadraticCurveTo(px + 6, GROUND_Y - 30, px + 10, GROUND_Y - 10);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = '#fde047';
+            ctx.beginPath();
+            ctx.moveTo(px - 4, GROUND_Y - 10);
+            ctx.quadraticCurveTo(px - 1, GROUND_Y - 28 * flick, px + 1, GROUND_Y - 32 * flick);
+            ctx.quadraticCurveTo(px + 4, GROUND_Y - 20, px + 5, GROUND_Y - 10);
+            ctx.closePath();
+            ctx.fill();
+          } else {
+            ctx.fillStyle = i === 0 ? '#f97316' : '#38bdf8';
+            ctx.beginPath();
+            ctx.moveTo(px - 34, GROUND_Y);
+            ctx.lineTo(px, GROUND_Y - 46);
+            ctx.lineTo(px + 34, GROUND_Y);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.moveTo(px - 9, GROUND_Y);
+            ctx.lineTo(px, GROUND_Y - 22);
+            ctx.lineTo(px + 9, GROUND_Y);
+            ctx.closePath();
+            ctx.fill();
+          }
+        });
+        // 반딧불
+        for (let i = 0; i < 8; i++) {
+          const fx = ((i * 131 + now * 18) % (canvas.width + 40)) - 20;
+          const fy = GROUND_Y - 60 - Math.sin(now * 1.4 + i) * 26;
+          ctx.globalAlpha = 0.3 + 0.45 * Math.abs(Math.sin(now * 2 + i));
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath(); ctx.arc(fx, fy, 2.2, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      } else if (th.deco === 'aurora') {
+        // 눈 덮인 소나무
+        [70, 250, 430, 600].forEach(bx => {
+          const px = ((bx - offset * 0.9) % 700 + 700) % 700 - 30;
+          ctx.fillStyle = '#0e7490';
+          for (let l = 0; l < 3; l++) {
+            ctx.beginPath();
+            ctx.moveTo(px - 16 + l * 4, GROUND_Y - 8 - l * 18);
+            ctx.lineTo(px, GROUND_Y - 34 - l * 18);
+            ctx.lineTo(px + 16 - l * 4, GROUND_Y - 8 - l * 18);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.fillStyle = '#f0f9ff';
+          for (let l = 0; l < 3; l++) {
+            ctx.beginPath();
+            ctx.moveTo(px - 11 + l * 4, GROUND_Y - 13 - l * 18);
+            ctx.lineTo(px, GROUND_Y - 32 - l * 18);
+            ctx.lineTo(px + 11 - l * 4, GROUND_Y - 13 - l * 18);
+            ctx.closePath();
+            ctx.fill();
+          }
+        });
+      } else if (th.deco === 'beach') {
+        // 파도 거품
+        ctx.fillStyle = 'rgba(255,255,255,0.5)';
+        for (let i = -1; i < 5; i++) {
+          const wx = i * 170 - (offset % 170);
+          ctx.beginPath();
+          ctx.ellipse(wx, GROUND_Y - 2, 52, 8, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
     }
 
@@ -2505,6 +3061,171 @@
         ctx.beginPath(); ctx.arc(0.5, -13.5, 1.3, 0, Math.PI * 2); ctx.arc(8.5, -13.5, 1.3, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#be123c';
         ctx.beginPath(); ctx.ellipse(4, -5, 2.5, 2, 0, 0, Math.PI * 2); ctx.fill();
+      } else if (sk.id === 'bunnyhood') {
+        // 토끼 후드 꼬마 (긴 귀 + 폴짝이는 흰 후드)
+        ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.4;
+        // 긴 토끼 귀 (머리 뒤)
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.ellipse(-8, -33, 5.8, 15, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(8, -34, 5.8, 15, 0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fda4af';
+        ctx.beginPath(); ctx.ellipse(-8, -33, 2.5, 9.5, -0.2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(8, -34, 2.5, 9.5, 0.2, 0, Math.PI * 2); ctx.fill();
+        // 흰 후드 집업 몸통
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath(); ctx.roundRect(-14, 0, 28, 18, 8); ctx.fill(); ctx.stroke();
+        // 앞 주머니
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath(); ctx.roundRect(-7, 8, 15, 8, 4); ctx.fill(); ctx.stroke();
+        // 후드
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath(); ctx.arc(0, -14, 18.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // 얼굴
+        ctx.fillStyle = '#fed7aa';
+        ctx.beginPath(); ctx.ellipse(1, -13, 13, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // 눈 + 반짝이는 하이라이트
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(-1, -15, 3.2, 0, Math.PI * 2); ctx.arc(7, -15, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(-0.4, -15.7, 1.2, 0, Math.PI * 2); ctx.arc(7.6, -15.7, 1.2, 0, Math.PI * 2); ctx.fill();
+        // 토끼 코 + 입
+        ctx.fillStyle = '#fb7185';
+        ctx.beginPath(); ctx.moveTo(2.6, -9.6); ctx.lineTo(5.4, -9.6); ctx.lineTo(4, -7.4); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(4, -7.4); ctx.lineTo(4, -6);
+        ctx.quadraticCurveTo(2.2, -4.8, 1.2, -5.8);
+        ctx.moveTo(4, -6); ctx.quadraticCurveTo(5.8, -4.8, 6.8, -5.8);
+        ctx.stroke();
+        // 볼터치
+        ctx.fillStyle = 'rgba(251, 113, 133, 0.5)';
+        ctx.beginPath(); ctx.ellipse(-7.5, -9, 3.4, 2.2, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(11, -9, 3.4, 2.2, 0, 0, Math.PI * 2); ctx.fill();
+      } else if (sk.id === 'chickrain') {
+        // 병아리 우비 꼬마 (노란 우비 + 삐죽 솜털 + 주황 부리)
+        ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.4;
+        // 노란 우비 몸통
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath(); ctx.roundRect(-14, 0, 28, 18, 8); ctx.fill(); ctx.stroke();
+        // 우비 단추
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath(); ctx.arc(-7, 5, 1.9, 0, Math.PI * 2); ctx.arc(-7, 11, 1.9, 0, Math.PI * 2); ctx.fill();
+        // 우비 지퍼선
+        ctx.strokeStyle = 'rgba(120, 53, 15, 0.35)'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(-3, 1); ctx.lineTo(-3, 16); ctx.stroke();
+        // 노란 우비 후드
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.4;
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.arc(0, -13, 19.5, Math.PI, Math.PI * 2);
+        ctx.lineTo(19.5, -7);
+        ctx.quadraticCurveTo(0, -1, -19.5, -7);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        // 삐죽 올라온 솜털
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath(); ctx.moveTo(-4, -32); ctx.lineTo(-1.5, -39); ctx.lineTo(1.5, -32); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(2, -31); ctx.lineTo(5, -37); ctx.lineTo(7, -31); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // 병아리 얼굴
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath(); ctx.ellipse(1, -13, 12.6, 11.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // 부리
+        ctx.fillStyle = '#fb923c';
+        ctx.beginPath(); ctx.moveTo(-3.5, -5.5); ctx.lineTo(4.5, -5.5); ctx.lineTo(0.5, 0.2); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // 눈
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(-2.5, -14, 3.1, 0, Math.PI * 2); ctx.arc(7, -14, 3.1, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(-1.9, -14.6, 1.2, 0, Math.PI * 2); ctx.arc(7.6, -14.6, 1.2, 0, Math.PI * 2); ctx.fill();
+        // 볼터치 + 빗방울
+        ctx.fillStyle = 'rgba(251, 113, 133, 0.5)';
+        ctx.beginPath(); ctx.ellipse(-9, -8.5, 3.2, 2.1, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(12, -8.5, 3.2, 2.1, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.9)';
+        ctx.beginPath(); ctx.ellipse(-22, -26, 2, 3.4, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(23, -19, 1.7, 2.9, 0, 0, Math.PI * 2); ctx.fill();
+      } else if (sk.id === 'berryberet') {
+        // 딸기 베레모 꼬마 (분홍 니트 + 씨앗 박힌 딸기 베레모)
+        ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.4;
+        // 분홍 니트 몸통
+        ctx.fillStyle = '#fecdd3';
+        ctx.beginPath(); ctx.roundRect(-14, 0, 28, 18, 8); ctx.fill(); ctx.stroke();
+        // 니트 줄무늬
+        ctx.strokeStyle = 'rgba(225, 29, 72, 0.35)'; ctx.lineWidth = 1.8;
+        [-9, -4, 1, 6].forEach(y => { ctx.beginPath(); ctx.moveTo(-12, y + 2); ctx.lineTo(12, y + 2); ctx.stroke(); });
+        // 얼굴
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.4;
+        ctx.fillStyle = '#fed7aa';
+        ctx.beginPath(); ctx.ellipse(1, -13, 13, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // 딸기 베레모
+        ctx.fillStyle = '#e11d48';
+        ctx.beginPath(); ctx.ellipse(-1, -26, 20, 10, -0.05, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#be123c';
+        ctx.beginPath(); ctx.ellipse(-1, -22.5, 19, 4.6, -0.05, 0, Math.PI * 2); ctx.fill();
+        // 딸기 꼭지 잎
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath();
+        ctx.moveTo(0, -34); ctx.lineTo(-7, -38.5); ctx.lineTo(-1.5, -35.5);
+        ctx.lineTo(4, -39.5); ctx.lineTo(3, -34.5); ctx.lineTo(8, -35.5); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        // 딸기 씨
+        ctx.fillStyle = '#fde047';
+        [[-12, -28], [-4, -31], [5, -27], [12, -30], [-9, -22.5], [5, -22.5]].forEach(p => {
+          ctx.beginPath(); ctx.ellipse(p[0], p[1], 1.4, 1.9, 0, 0, Math.PI * 2); ctx.fill();
+        });
+        // 눈 + 입
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(-1, -13, 3.3, 0, Math.PI * 2); ctx.arc(7, -13, 3.3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(-0.4, -13.6, 1.3, 0, Math.PI * 2); ctx.arc(7.6, -13.6, 1.3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#be123c';
+        ctx.beginPath(); ctx.ellipse(3.2, -5.6, 2.6, 2, 0, 0, Math.PI * 2); ctx.fill();
+        // 볼터치
+        ctx.fillStyle = 'rgba(251, 113, 133, 0.5)';
+        ctx.beginPath(); ctx.ellipse(-8, -7.5, 3.4, 2.2, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(11, -7.5, 3.4, 2.2, 0, 0, Math.PI * 2); ctx.fill();
+      } else if (sk.id === 'bearcub') {
+        // 아기 곰돌이 (동그란 귀 + 크림색 주둥이)
+        ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.4;
+        // 갈색 곰 후드 몸통
+        ctx.fillStyle = '#c58a52';
+        ctx.beginPath(); ctx.roundRect(-14, 0, 28, 18, 8); ctx.fill(); ctx.stroke();
+        // 크림 배 털
+        ctx.fillStyle = '#f5deb3';
+        ctx.beginPath(); ctx.ellipse(2, 10, 7.5, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+        // 동그란 곰 귀
+        ctx.fillStyle = '#8b5a2b';
+        ctx.beginPath(); ctx.arc(-13, -25, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(13, -25, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#d3a06a';
+        ctx.beginPath(); ctx.arc(-13, -25, 3.4, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(13, -25, 3.4, 0, Math.PI * 2); ctx.fill();
+        // 곰 후드 머리
+        ctx.fillStyle = '#c58a52';
+        ctx.beginPath(); ctx.arc(0, -13, 18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // 크림 주둥이
+        ctx.fillStyle = '#f5deb3';
+        ctx.beginPath(); ctx.ellipse(3, -6.5, 9, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // 코 + 입
+        ctx.fillStyle = '#3f2a17';
+        ctx.beginPath(); ctx.ellipse(4, -9.5, 3, 2.4, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#3f2a17'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(4, -7.2); ctx.lineTo(4, -5.6);
+        ctx.quadraticCurveTo(2.2, -4.4, 1.2, -5.6);
+        ctx.moveTo(4, -5.6); ctx.quadraticCurveTo(5.8, -4.4, 6.8, -5.6);
+        ctx.stroke();
+        // 눈
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(-2.5, -15, 3.2, 0, Math.PI * 2); ctx.arc(8, -15, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(-1.9, -15.6, 1.2, 0, Math.PI * 2); ctx.arc(8.6, -15.6, 1.2, 0, Math.PI * 2); ctx.fill();
+        // 볼터치
+        ctx.fillStyle = 'rgba(251, 113, 133, 0.42)';
+        ctx.beginPath(); ctx.ellipse(-10, -9, 3.2, 2.1, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(14, -9, 3.2, 2.1, 0, 0, Math.PI * 2); ctx.fill();
       } else {
         // Dragon wings behind torso
         if (sk.id === 'dragon') {
@@ -2822,6 +3543,7 @@
       }
       renderAll();
       if (typeof syncRankingsFromCloud === 'function') syncRankingsFromCloud();
+      adoptProfile(clean, { force: true });
       return true;
     }
     if (!localStorage.getItem('rungo_nickname') && nickModal) {
@@ -2840,46 +3562,16 @@
       if (e.key === 'Enter') document.getElementById('modalNickSaveBtn').click();
     });
 
-    // Secret cheat: tap top-left brand area 5 times
-    let secretTaps = 0;
-    let secretTimer = null;
-    const brandBadgeEl = document.querySelector('.brand');
-    if (brandBadgeEl) {
-      brandBadgeEl.style.cursor = 'pointer';
-      brandBadgeEl.style.touchAction = 'manipulation';
-      brandBadgeEl.addEventListener('pointerup', (e) => {
-        e.preventDefault();
-        secretTaps++;
-        clearTimeout(secretTimer);
-        secretTimer = setTimeout(() => { secretTaps = 0; }, 4000);
-        if (secretTaps >= 5) {
-          secretTaps = 0;
-          state.coins += 5000;
-          state.shieldCount += 30;
-          state.magnetCount += 30;
-          state.ownedSkins = SKINS.map(s => s.id);
-          state.ownedThemes = THEMES.map(t => t.id);
-          localStorage.setItem('rungo_coins', String(state.coins));
-          localStorage.setItem('rungo_shield_count', String(state.shieldCount));
-          localStorage.setItem('rungo_magnet_count', String(state.magnetCount));
-          localStorage.setItem('rungo_owned_skins', JSON.stringify(state.ownedSkins));
-          localStorage.setItem('rungo_owned_themes', JSON.stringify(state.ownedThemes));
-          renderAll();
-          showToast('✨ 비밀 보너스 적용! (+5000 코인)');
-        }
-      });
-    }
-
     // ---------- Fishing Mini-Game ----------
     const FISH_SPECIES = [
-      { id: 'mackerel', emoji: '🐟', name: '고등어', grade: '흔함', coins: 15, xp: 12, weight: 32, minCm: 28, maxCm: 45 },
-      { id: 'squid', emoji: '🦑', name: '동해 오징어', grade: '흔함', coins: 22, xp: 16, weight: 24, minCm: 22, maxCm: 38 },
-      { id: 'puffer', emoji: '🐡', name: '복어', grade: '보통', coins: 30, xp: 22, weight: 16, minCm: 18, maxCm: 32 },
-      { id: 'crab', emoji: '🦀', name: '강릉 홍게', grade: '보통', coins: 45, xp: 30, weight: 12, minCm: 20, maxCm: 35 },
-      { id: 'octopus', emoji: '🐙', name: '대왕 문어', grade: '희귀', coins: 65, xp: 45, weight: 8, minCm: 90, maxCm: 180 },
-      { id: 'bream', emoji: '🐠', name: '황금 도미', grade: '희귀', coins: 100, xp: 70, weight: 4.5, minCm: 40, maxCm: 75 },
-      { id: 'shark', emoji: '🦈', name: '아기 상어', grade: '영웅', coins: 150, xp: 100, weight: 2.5, minCm: 110, maxCm: 190 },
-      { id: 'whale', emoji: '🐋', name: '전설의 흰고래', grade: '전설', coins: 300, xp: 200, weight: 1.0, minCm: 500, maxCm: 850 }
+      { id: 'mackerel', emoji: '🐟', name: '고등어', grade: '흔함', coins: 8, xp: 8, weight: 32, minCm: 28, maxCm: 45 },
+      { id: 'squid', emoji: '🦑', name: '동해 오징어', grade: '흔함', coins: 12, xp: 11, weight: 24, minCm: 22, maxCm: 38 },
+      { id: 'puffer', emoji: '🐡', name: '복어', grade: '보통', coins: 16, xp: 15, weight: 16, minCm: 18, maxCm: 32 },
+      { id: 'crab', emoji: '🦀', name: '강릉 홍게', grade: '보통', coins: 22, xp: 20, weight: 12, minCm: 20, maxCm: 35 },
+      { id: 'octopus', emoji: '🐙', name: '대왕 문어', grade: '희귀', coins: 36, xp: 32, weight: 6, minCm: 90, maxCm: 180 },
+      { id: 'bream', emoji: '🐠', name: '황금 도미', grade: '희귀', coins: 55, xp: 48, weight: 3.5, minCm: 40, maxCm: 75 },
+      { id: 'shark', emoji: '🦈', name: '아기 상어', grade: '영웅', coins: 90, xp: 75, weight: 1.8, minCm: 110, maxCm: 190 },
+      { id: 'whale', emoji: '🐋', name: '전설의 흰고래', grade: '전설', coins: 160, xp: 130, weight: 0.5, minCm: 500, maxCm: 850 }
     ];
 
     const fishCanvas = document.getElementById('fishCanvas');
@@ -2933,12 +3625,102 @@
         title.textContent = cnt > 0 ? f.name : '???';
         const desc = document.createElement('div');
         desc.className = 'badge-desc';
-        desc.textContent = cnt > 0 ? `${f.grade} · ${cnt}마리 (🪙${f.coins})` : `${f.grade} · 미발견`;
+        desc.textContent = cnt > 0 ? `${f.grade} · ${cnt}마리 (🪙${f.coins}~)` : `${f.grade} · 미발견`;
         card.appendChild(icon);
         card.appendChild(title);
         card.appendChild(desc);
         grid.appendChild(card);
       });
+    }
+
+    function drawFishSky(th, W, H, waterY) {
+      const t = fishAnimT;
+      const isNight = th.deco === 'night' || th.deco === 'camp' || th.deco === 'aurora';
+      const sky = fctx.createLinearGradient(0, 0, 0, waterY);
+      sky.addColorStop(0, th.skyTop);
+      sky.addColorStop(1, th.skyBot);
+      fctx.fillStyle = sky;
+      fctx.fillRect(0, 0, W, waterY);
+
+      if (isNight) {
+        for (let i = 0; i < 22; i++) {
+          const sx = (i * 131 + 23) % W;
+          const sy = 8 + ((i * 71) % (waterY - 40));
+          fctx.globalAlpha = 0.35 + 0.6 * Math.abs(Math.sin(t * 0.9 + i));
+          fctx.fillStyle = i % 5 === 0 ? '#fde68a' : '#ffffff';
+          fctx.beginPath(); fctx.arc(sx, sy, i % 4 === 0 ? 1.8 : 1.1, 0, Math.PI * 2); fctx.fill();
+        }
+        fctx.globalAlpha = 1;
+      }
+
+      if (th.deco === 'aurora') {
+        fctx.save();
+        fctx.lineCap = 'round';
+        for (let b = 0; b < 3; b++) {
+          fctx.strokeStyle = b === 0 ? 'rgba(34,211,238,0.22)' : b === 1 ? 'rgba(74,222,128,0.2)' : 'rgba(167,139,250,0.2)';
+          fctx.lineWidth = 22 - b * 6;
+          fctx.beginPath();
+          for (let x = -20; x <= W + 20; x += 20) {
+            const y = 34 + b * 20 + Math.sin(x * 0.016 + t * 0.5 + b) * 16;
+            if (x === -20) fctx.moveTo(x, y); else fctx.lineTo(x, y);
+          }
+          fctx.stroke();
+        }
+        fctx.restore();
+      }
+
+      if (isNight) {
+        fctx.fillStyle = 'rgba(254,240,138,0.28)';
+        fctx.beginPath(); fctx.arc(W - 80, 58, 42, 0, Math.PI * 2); fctx.fill();
+        fctx.fillStyle = '#fef9c3';
+        fctx.beginPath(); fctx.arc(W - 80, 58, 26, 0, Math.PI * 2); fctx.fill();
+        fctx.fillStyle = th.skyTop;
+        fctx.beginPath(); fctx.arc(W - 91, 50, 23, 0, Math.PI * 2); fctx.fill();
+      } else {
+        fctx.fillStyle = th.deco === 'beach' ? 'rgba(255,236,150,0.55)' : 'rgba(254, 240, 138, 0.55)';
+        fctx.beginPath(); fctx.arc(W - 80, 62, 48, 0, Math.PI * 2); fctx.fill();
+        fctx.fillStyle = '#fff7cc';
+        fctx.beginPath(); fctx.arc(W - 80, 62, 30, 0, Math.PI * 2); fctx.fill();
+      }
+
+      if (!isNight) {
+        fctx.fillStyle = 'rgba(255,255,255,0.8)';
+        [[90, 46, 1], [300, 30, 0.75]].forEach(c => {
+          const cx0 = c[0] + Math.sin(t * 0.2 + c[0]) * 6, cy0 = c[1], sc = c[2];
+          fctx.beginPath();
+          fctx.arc(cx0, cy0, 17 * sc, 0, Math.PI * 2);
+          fctx.arc(cx0 + 19 * sc, cy0 - 7 * sc, 21 * sc, 0, Math.PI * 2);
+          fctx.arc(cx0 + 41 * sc, cy0 + 1 * sc, 15 * sc, 0, Math.PI * 2);
+          fctx.fill();
+        });
+      }
+
+      if (th.deco === 'spring') {
+        for (let i = 0; i < 10; i++) {
+          const px = (i * 73 + t * 10) % W;
+          const py = ((t * 18 + i * 29) % (waterY - 20)) + 10;
+          fctx.save();
+          fctx.translate(px, py);
+          fctx.rotate(t * 0.9 + i);
+          fctx.fillStyle = i % 3 === 0 ? '#fbcfe8' : '#f9a8d4';
+          fctx.beginPath(); fctx.ellipse(0, 0, 4.5, 2.4, 0, 0, Math.PI * 2); fctx.fill();
+          fctx.restore();
+        }
+      }
+
+      if (th.deco === 'camp') {
+        for (let i = 0; i < 6; i++) {
+          const fx = (i * 97 + t * 8) % W;
+          const fy = waterY - 30 - Math.sin(t + i) * 18;
+          fctx.globalAlpha = 0.4 + 0.45 * Math.abs(Math.sin(t * 1.6 + i));
+          fctx.fillStyle = '#fef08a';
+          fctx.beginPath(); fctx.arc(fx, fy, 2.1, 0, Math.PI * 2); fctx.fill();
+        }
+        fctx.globalAlpha = 1;
+      }
+
+      fctx.fillStyle = 'rgba(255,255,255,0.22)';
+      fctx.fillRect(0, waterY - 2, W, 3);
     }
 
     function drawFishScene() {
@@ -2947,26 +3729,36 @@
       const W = fishCanvas.width;
       const H = fishCanvas.height;
 
-      // Sky
-      const sky = fctx.createLinearGradient(0, 0, 0, H * 0.45);
-      sky.addColorStop(0, '#60a5fa');
-      sky.addColorStop(1, '#bae6fd');
-      fctx.fillStyle = sky;
-      fctx.fillRect(0, 0, W, H * 0.45);
+      const th = THEMES.find(t => t.id === state.theme) || THEMES[0];
+      const waterY = H * 0.44;
 
-      // Sun
-      fctx.fillStyle = 'rgba(254, 240, 138, 0.9)';
-      fctx.beginPath();
-      fctx.arc(W - 80, 62, 32, 0, Math.PI * 2);
-      fctx.fill();
+      // Sky (장착한 배경 테마에 맞춰)
+      drawFishSky(th, W, H, waterY);
 
       // Sea
-      const waterY = H * 0.44;
       const sea = fctx.createLinearGradient(0, waterY, 0, H);
-      sea.addColorStop(0, '#0ea5e9');
-      sea.addColorStop(1, '#0369a1');
+      sea.addColorStop(0, th.seaTop || '#0ea5e9');
+      sea.addColorStop(1, th.seaBot || '#0369a1');
       fctx.fillStyle = sea;
       fctx.fillRect(0, waterY, W, H - waterY);
+
+      // 수면 달빛 / 햇빛 반사
+      if (th.deco === 'night' || th.deco === 'camp' || th.deco === 'aurora') {
+        fctx.fillStyle = 'rgba(254, 249, 195, 0.14)';
+        fctx.beginPath();
+        fctx.ellipse(W - 86, waterY + 16, 46, 9, 0, 0, Math.PI * 2);
+        fctx.fill();
+      } else if (th.deco === 'spring') {
+        fctx.fillStyle = 'rgba(252, 207, 232, 0.35)';
+        fctx.beginPath();
+        fctx.ellipse(W * 0.42, waterY + 14, 60, 8, 0, 0, Math.PI * 2);
+        fctx.fill();
+      } else {
+        fctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+        fctx.beginPath();
+        fctx.ellipse(W * 0.5, waterY + 12, 70, 7, 0, 0, Math.PI * 2);
+        fctx.fill();
+      }
 
       // Waves
       fctx.strokeStyle = 'rgba(255,255,255,0.35)';
@@ -3067,6 +3859,95 @@
         fctx.beginPath(); fctx.arc(0, -13, 3, 0, Math.PI * 2); fctx.arc(8, -13, 3, 0, Math.PI * 2); fctx.fill();
         fctx.fillStyle = '#ffffff';
         fctx.beginPath(); fctx.arc(0.5, -13.5, 1.1, 0, Math.PI * 2); fctx.arc(8.5, -13.5, 1.1, 0, Math.PI * 2); fctx.fill();
+      } else if (sk.id === 'bunnyhood') {
+        fctx.lineJoin = 'round'; fctx.lineCap = 'round'; fctx.strokeStyle = '#0f172a'; fctx.lineWidth = 2.4;
+        fctx.fillStyle = '#ffffff';
+        fctx.beginPath(); fctx.ellipse(-8, -31, 5.2, 13, -0.18, 0, Math.PI * 2); fctx.fill(); fctx.stroke();
+        fctx.beginPath(); fctx.ellipse(8, -32, 5.2, 13, 0.18, 0, Math.PI * 2); fctx.fill(); fctx.stroke();
+        fctx.fillStyle = '#fda4af';
+        fctx.beginPath(); fctx.ellipse(-8, -31, 2.2, 8.4, -0.18, 0, Math.PI * 2); fctx.fill();
+        fctx.beginPath(); fctx.ellipse(8, -32, 2.2, 8.4, 0.18, 0, Math.PI * 2); fctx.fill();
+        fctx.fillStyle = '#f8fafc';
+        fctx.beginPath(); fctx.roundRect(-14, -1, 28, 19, 8); fctx.fill(); fctx.stroke();
+        fctx.beginPath(); fctx.arc(0, -14, 16.5, 0, Math.PI * 2); fctx.fill(); fctx.stroke();
+        fctx.fillStyle = '#fed7aa';
+        fctx.beginPath(); fctx.ellipse(1, -13, 12, 11, 0, 0, Math.PI * 2); fctx.fill(); fctx.stroke();
+        fctx.fillStyle = '#0f172a';
+        fctx.beginPath(); fctx.arc(-1, -14, 3, 0, Math.PI * 2); fctx.arc(7, -14, 3, 0, Math.PI * 2); fctx.fill();
+        fctx.fillStyle = '#ffffff';
+        fctx.beginPath(); fctx.arc(-0.4, -14.6, 1.1, 0, Math.PI * 2); fctx.arc(7.6, -14.6, 1.1, 0, Math.PI * 2); fctx.fill();
+        fctx.fillStyle = '#fb7185';
+        fctx.beginPath(); fctx.moveTo(2.4, -8.6); fctx.lineTo(5, -8.6); fctx.lineTo(3.7, -6.6); fctx.closePath(); fctx.fill();
+        fctx.fillStyle = 'rgba(251, 113, 133, 0.5)';
+        fctx.beginPath(); fctx.ellipse(-7, -8.4, 3, 2, 0, 0, Math.PI * 2); fctx.fill();
+      } else if (sk.id === 'chickrain') {
+        fctx.lineJoin = 'round'; fctx.lineCap = 'round'; fctx.strokeStyle = '#0f172a'; fctx.lineWidth = 2.4;
+        fctx.fillStyle = '#facc15';
+        fctx.beginPath(); fctx.roundRect(-14, -1, 28, 19, 8); fctx.fill(); fctx.stroke();
+        fctx.fillStyle = '#f59e0b';
+        fctx.beginPath(); fctx.arc(-7, 4, 1.7, 0, Math.PI * 2); fctx.arc(-7, 10, 1.7, 0, Math.PI * 2); fctx.fill();
+        fctx.fillStyle = '#facc15';
+        fctx.beginPath();
+        fctx.arc(0, -13, 17.5, Math.PI, Math.PI * 2);
+        fctx.lineTo(17.5, -7);
+        fctx.quadraticCurveTo(0, -1, -17.5, -7);
+        fctx.closePath(); fctx.fill(); fctx.stroke();
+        fctx.fillStyle = '#fde047';
+        fctx.beginPath(); fctx.moveTo(-4, -30); fctx.lineTo(-1.5, -36.5); fctx.lineTo(1.5, -30); fctx.closePath(); fctx.fill(); fctx.stroke();
+        fctx.beginPath(); fctx.moveTo(2, -29.5); fctx.lineTo(5, -35); fctx.lineTo(7, -29.5); fctx.closePath(); fctx.fill(); fctx.stroke();
+        fctx.fillStyle = '#fef08a';
+        fctx.beginPath(); fctx.ellipse(1, -13, 11.8, 10.8, 0, 0, Math.PI * 2); fctx.fill(); fctx.stroke();
+        fctx.fillStyle = '#fb923c';
+        fctx.beginPath(); fctx.moveTo(-3, -6); fctx.lineTo(4.5, -6); fctx.lineTo(0.8, -0.6); fctx.closePath(); fctx.fill(); fctx.stroke();
+        fctx.fillStyle = '#0f172a';
+        fctx.beginPath(); fctx.arc(-2, -14, 2.9, 0, Math.PI * 2); fctx.arc(6.5, -14, 2.9, 0, Math.PI * 2); fctx.fill();
+        fctx.fillStyle = '#ffffff';
+        fctx.beginPath(); fctx.arc(-1.4, -14.6, 1.1, 0, Math.PI * 2); fctx.arc(7.1, -14.6, 1.1, 0, Math.PI * 2); fctx.fill();
+      } else if (sk.id === 'berryberet') {
+        fctx.lineJoin = 'round'; fctx.lineCap = 'round'; fctx.strokeStyle = '#0f172a'; fctx.lineWidth = 2.4;
+        fctx.fillStyle = '#fecdd3';
+        fctx.beginPath(); fctx.roundRect(-14, -1, 28, 19, 8); fctx.fill(); fctx.stroke();
+        fctx.fillStyle = '#e11d48';
+        fctx.beginPath(); fctx.ellipse(-1, -24.5, 18.5, 9.5, -0.05, 0, Math.PI * 2); fctx.fill(); fctx.stroke();
+        fctx.fillStyle = '#22c55e';
+        fctx.beginPath();
+        fctx.moveTo(0, -32); fctx.lineTo(-6.5, -36.5); fctx.lineTo(-1, -33.5);
+        fctx.lineTo(4, -37); fctx.lineTo(3, -32.5); fctx.lineTo(7.5, -33.5); fctx.closePath();
+        fctx.fill(); fctx.stroke();
+        fctx.fillStyle = '#fde047';
+        [[-11, -26], [-3, -28.5], [5, -25.5], [11, -27.5]].forEach(p => {
+          fctx.beginPath(); fctx.ellipse(p[0], p[1], 1.3, 1.8, 0, 0, Math.PI * 2); fctx.fill();
+        });
+        fctx.fillStyle = '#fed7aa';
+        fctx.beginPath(); fctx.ellipse(1, -13, 12.5, 11.5, 0, 0, Math.PI * 2); fctx.fill(); fctx.stroke();
+        fctx.fillStyle = '#0f172a';
+        fctx.beginPath(); fctx.arc(-1, -13, 3.1, 0, Math.PI * 2); fctx.arc(7, -13, 3.1, 0, Math.PI * 2); fctx.fill();
+        fctx.fillStyle = '#ffffff';
+        fctx.beginPath(); fctx.arc(-0.4, -13.6, 1.2, 0, Math.PI * 2); fctx.arc(7.6, -13.6, 1.2, 0, Math.PI * 2); fctx.fill();
+        fctx.fillStyle = '#be123c';
+        fctx.beginPath(); fctx.ellipse(3.2, -5.6, 2.4, 1.9, 0, 0, Math.PI * 2); fctx.fill();
+        fctx.fillStyle = 'rgba(251, 113, 133, 0.5)';
+        fctx.beginPath(); fctx.ellipse(-7.5, -7.6, 3, 2, 0, 0, Math.PI * 2); fctx.fill();
+      } else if (sk.id === 'bearcub') {
+        fctx.lineJoin = 'round'; fctx.lineCap = 'round'; fctx.strokeStyle = '#0f172a'; fctx.lineWidth = 2.4;
+        fctx.fillStyle = '#8b5a2b';
+        fctx.beginPath(); fctx.arc(-13, -24, 6.4, 0, Math.PI * 2); fctx.fill(); fctx.stroke();
+        fctx.beginPath(); fctx.arc(13, -24, 6.4, 0, Math.PI * 2); fctx.fill(); fctx.stroke();
+        fctx.fillStyle = '#d3a06a';
+        fctx.beginPath(); fctx.arc(-13, -24, 3.1, 0, Math.PI * 2); fctx.arc(13, -24, 3.1, 0, Math.PI * 2); fctx.fill();
+        fctx.fillStyle = '#c58a52';
+        fctx.beginPath(); fctx.roundRect(-14, -1, 28, 19, 8); fctx.fill(); fctx.stroke();
+        fctx.beginPath(); fctx.arc(0, -13, 17, 0, Math.PI * 2); fctx.fill(); fctx.stroke();
+        fctx.fillStyle = '#f5deb3';
+        fctx.beginPath(); fctx.ellipse(3, -6.5, 8.5, 6.6, 0, 0, Math.PI * 2); fctx.fill(); fctx.stroke();
+        fctx.fillStyle = '#3f2a17';
+        fctx.beginPath(); fctx.ellipse(4, -9.4, 2.8, 2.2, 0, 0, Math.PI * 2); fctx.fill();
+        fctx.fillStyle = '#0f172a';
+        fctx.beginPath(); fctx.arc(-2.5, -15, 3, 0, Math.PI * 2); fctx.arc(8, -15, 3, 0, Math.PI * 2); fctx.fill();
+        fctx.fillStyle = '#ffffff';
+        fctx.beginPath(); fctx.arc(-1.9, -15.6, 1.1, 0, Math.PI * 2); fctx.arc(8.6, -15.6, 1.1, 0, Math.PI * 2); fctx.fill();
+        fctx.fillStyle = 'rgba(251, 113, 133, 0.42)';
+        fctx.beginPath(); fctx.ellipse(-9.5, -8.6, 3, 2, 0, 0, Math.PI * 2); fctx.fill();
       } else {
         fctx.fillStyle = sk.body;
         fctx.beginPath(); fctx.roundRect(-14, 0, 28, 18, 8); fctx.fill();
@@ -3440,6 +4321,12 @@
         fishActionBtn.textContent = '🎣 또 낚시하기!';
         const caughtFish = pickFish();
         const fishCm = Math.floor(caughtFish.minCm + Math.random() * (caughtFish.maxCm - caughtFish.minCm + 1));
+        // 크기 보정: 작은 녀석은 조금 덜, 큰 녀석은 더 챙겨준다 (0.75 ~ 1.25배)
+        const sizeRange = Math.max(1, caughtFish.maxCm - caughtFish.minCm);
+        const sizeRatio = Math.min(1, Math.max(0, (fishCm - caughtFish.minCm) / sizeRange));
+        const sizeMult = 0.75 + 0.5 * sizeRatio;
+        const rewardCoins = Math.max(3, Math.round(caughtFish.coins * sizeMult));
+        const rewardXp = Math.max(2, Math.round(caughtFish.xp * (0.85 + 0.3 * sizeRatio)));
         const fOverlay = document.getElementById('fishCatchOverlay');
         const fEmoji = document.getElementById('fishCatchEmoji');
         const fName = document.getElementById('fishCatchName');
@@ -3449,12 +4336,12 @@
           fEmoji.textContent = caughtFish.emoji;
           fName.textContent = `[${caughtFish.grade}] ${caughtFish.name}`;
           fSize.textContent = `크기 ${fishCm}cm!`;
-          fReward.textContent = `+🪙 ${caughtFish.coins} 코인 · +⚡ ${caughtFish.xp} XP`;
+          fReward.textContent = `+🪙 ${rewardCoins} 코인 · +⚡ ${rewardXp} XP`;
           fOverlay.style.display = 'flex';
           setTimeout(() => { fOverlay.style.display = 'none'; }, 2400);
         }
-        state.coins += caughtFish.coins;
-        state.xp += caughtFish.xp;
+        state.coins += rewardCoins;
+        state.xp += rewardXp;
         state.fishCaught[caughtFish.id] = (state.fishCaught[caughtFish.id] || 0) + 1;
         localStorage.setItem('rungo_coins', String(state.coins));
         localStorage.setItem('rungo_xp', String(state.xp));
@@ -3484,7 +4371,7 @@
         } catch(e) {}
         fishStatusLabel.textContent = `${caughtFish.emoji} ${caughtFish.name} (${fishCm}cm)`;
         if (fishResultBanner) {
-          fishResultBanner.textContent = `🎉 [${caughtFish.grade}] ${caughtFish.emoji} ${caughtFish.name} (${fishCm}cm) 낚시 성공! (+🪙${caughtFish.coins} / +⚡${caughtFish.xp}XP)`;
+          fishResultBanner.textContent = `🎉 [${caughtFish.grade}] ${caughtFish.emoji} ${caughtFish.name} (${fishCm}cm) 낚시 성공! (+🪙${rewardCoins} / +⚡${rewardXp}XP)`;
           fishResultBanner.style.display = 'block';
         }
         playTone(1040, 0.14);
@@ -3527,13 +4414,13 @@
     // ---------- Lucky Coin Roulette ----------
     const ROULETTE_SLICES = [
       { label: '💥 꽝', mult: 0, color: '#64748b' },
-      { label: '✨ 1.5배', mult: 1.5, color: '#38bdf8' },
       { label: '🪙 0.5배', mult: 0.5, color: '#94a3b8' },
-      { label: '🔥 2배', mult: 2, color: '#f97316' },
       { label: '💥 꽝', mult: 0, color: '#475569' },
-      { label: '💎 3배', mult: 3, color: '#a855f7' },
       { label: '🪙 1배', mult: 1, color: '#22c55e' },
-      { label: '👑 5배!', mult: 5, color: '#eab308' }
+      { label: '✨ 1.5배', mult: 1.5, color: '#38bdf8' },
+      { label: '💥 꽝', mult: 0, color: '#334155' },
+      { label: '🔥 1.5배', mult: 1.5, color: '#f97316' },
+      { label: '👑 3배!', mult: 3, color: '#eab308' }
     ];
     const rCanvas = document.getElementById('rouletteCanvas');
     const rctx = rCanvas ? rCanvas.getContext('2d') : null;
@@ -3740,13 +4627,13 @@
             const rolled = Math.floor(Math.random() * 6) + 1; // 1..6
             if (diceFaceEl) diceFaceEl.textContent = DICE_EMOJIS[rolled - 1];
             let mult = 0;
-            if (dicePick === 'odd' && rolled % 2 === 1) mult = 2;
-            else if (dicePick === 'even' && rolled % 2 === 0) mult = 2;
-            else if (dicePick === 'high' && rolled >= 4) mult = 2;
-            else if (dicePick === 'low' && rolled <= 3) mult = 2;
+            if (dicePick === 'odd' && rolled % 2 === 1) mult = 1.9;
+            else if (dicePick === 'even' && rolled % 2 === 0) mult = 1.9;
+            else if (dicePick === 'high' && rolled >= 4) mult = 1.9;
+            else if (dicePick === 'low' && rolled <= 3) mult = 1.9;
             else if (dicePick === String(rolled)) mult = 5;
 
-            const payout = diceBet * mult;
+            const payout = Math.floor(diceBet * mult);
             state.coins += payout;
             localStorage.setItem('rungo_coins', String(state.coins));
             diceRolling = false;
@@ -3767,10 +4654,6 @@
     updateDiceUI();
 
     // Cloud Shared Ranking (Firebase Realtime Database)
-    const FB_DB_URL = 'https://gieuneu-game-default-rtdb.firebaseio.com';
-    function fbSafeKey(name) {
-      return encodeURIComponent((name || '플레이어').trim()).replace(/[.#$\[\]\/%]/g, '_').slice(0, 64) || 'player';
-    }
     async function pushRunScoreToCloud(entry) {
       if (!entry || !entry.name || entry.name === '플레이어') return;
       try {
@@ -3864,17 +4747,21 @@
     }
 
     // ---------- Arcade Games: Mole Whack, Tower Stack, Hi-Lo Card ----------
-    function renderCloudBoard(elId, storageKey, unitSuffix) {
+    function renderCloudBoard(elId, storageKey, unitSuffix, overrideList, emptyText) {
       const wrap = document.getElementById(elId);
       if (!wrap) return;
       wrap.innerHTML = '';
       let list = [];
-      try { list = JSON.parse(localStorage.getItem(storageKey) || '[]'); } catch(e) {}
+      if (Array.isArray(overrideList)) {
+        list = overrideList;
+      } else {
+        try { list = JSON.parse(localStorage.getItem(storageKey) || '[]'); } catch(e) {}
+      }
       if (!Array.isArray(list) || list.length === 0) {
         const empty = document.createElement('div');
         empty.style.fontSize = '12px';
         empty.style.color = 'var(--text-muted)';
-        empty.textContent = '아직 랭킹 기록이 없어요. 첫 기록을 세워 보세요!';
+        empty.textContent = emptyText || '아직 랭킹 기록이 없어요. 첫 기록을 세워 보세요!';
         wrap.appendChild(empty);
         return;
       }
@@ -3886,7 +4773,8 @@
         const t = document.createElement('div');
         t.className = 'mission-name';
         const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}위`;
-        t.textContent = `${medal} ${entry.name || '플레이어'}`;
+        const isMe = entry.name === state.nickname;
+        t.textContent = `${medal} ${entry.name || '플레이어'}${isMe ? ' (나)' : ''}`;
         left.appendChild(t);
         const sc = document.createElement('div');
         sc.style.fontWeight = '800';
@@ -3949,8 +4837,21 @@
     }
 
     function renderArcadeRankings() {
-      renderCloudBoard('moleRankingList', 'rungo_mole_ranking', '점');
-      renderCloudBoard('towerRankingList', 'rungo_tower_ranking', '층');
+      const nodes = [
+        { node: 'mole_ranking', el: 'moleRankingList', ls: 'rungo_mole_ranking', unit: '점' },
+        { node: 'tower_ranking', el: 'towerRankingList', ls: 'rungo_tower_ranking', unit: '층' }
+      ];
+      nodes.forEach(cfg => {
+        const isDaily = arcadeRange[cfg.node] === 'daily';
+        let list = null;
+        if (isDaily) {
+          list = dailyListFor(cfg.node);
+        }
+        renderCloudBoard(cfg.el, cfg.ls, cfg.unit, isDaily ? list : null, isDaily ? '오늘 아직 기록이 없어요!' : null);
+        document.querySelectorAll(`[data-arcade-tabs="${cfg.node}"] .rank-tab-btn`).forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-arcade-range') === (isDaily ? 'daily' : 'all'));
+        });
+      });
     }
 
     // 1) 30s Golden Mole Whack
@@ -3959,6 +4860,8 @@
     const moleStatusText = document.getElementById('moleStatusText');
     const startMoleBtn = document.getElementById('startMoleBtn');
     let moleBest = Number(localStorage.getItem('rungo_mole_best') || 0);
+    const MOLE_FEE = 20;
+    const TOWER_FEE = 10;
     let moleRunning = false, moleScore = 0, moleTimeLeft = 30.0, moleTimerId = null, moleSpawnId = null;
     let moleStates = new Array(9).fill('empty');
 
@@ -3985,6 +4888,13 @@
     if (startMoleBtn) {
       startMoleBtn.addEventListener('click', () => {
         if (moleRunning) return;
+        if (state.coins < MOLE_FEE) {
+          showToast(`코인이 부족해요! 참가비 ${MOLE_FEE}코인이 필요해요`);
+          return;
+        }
+        state.coins -= MOLE_FEE;
+        localStorage.setItem('rungo_coins', String(state.coins));
+        renderAll();
         moleRunning = true;
         moleScore = 0;
         moleTimeLeft = 30.0;
@@ -4002,7 +4912,7 @@
             moleRunning = false;
             moleStates.fill('empty');
             updateMoleGrid();
-            const earned = Math.max(0, Math.floor(moleScore * 1.5));
+            const earned = Math.max(0, Math.round(moleScore * 0.9));
             state.coins += earned;
             localStorage.setItem('rungo_coins', String(state.coins));
             if (moleScore > moleBest) {
@@ -4010,10 +4920,11 @@
               localStorage.setItem('rungo_mole_best', String(moleBest));
             }
             pushArcadeScore('mole_ranking', 'rungo_mole_ranking', moleScore);
+            pushDailyScore('mole_ranking', { name: state.nickname || '플레이어', score: moleScore }, 'score');
             renderAll();
             startMoleBtn.disabled = false;
             startMoleBtn.textContent = '🔨 다시 도전하기!';
-            if (moleStatusText) moleStatusText.textContent = `🎉 끝! ${moleScore}점 달성 (+🪙${earned}코인)`;
+            if (moleStatusText) moleStatusText.textContent = `🎉 끝! ${moleScore}점 달성 (+🪙${earned}코인, 참가비 ${MOLE_FEE}코인)`;
             playTone(920, 0.14);
           }
         }, 100);
@@ -4078,6 +4989,13 @@
 
     function dropTowerBlock() {
       if (!towerRunning) {
+        if (state.coins < TOWER_FEE) {
+          showToast(`코인이 부족해요! 참가비 ${TOWER_FEE}코인이 필요해요`);
+          return;
+        }
+        state.coins -= TOWER_FEE;
+        localStorage.setItem('rungo_coins', String(state.coins));
+        renderAll();
         towerRunning = true;
         towerBlocks = [{ x: 100, w: 120 }];
         towerSpeed = 2.7;
@@ -4095,7 +5013,7 @@
         towerRunning = false;
         cancelAnimationFrame(towerRaf);
         const floors = towerBlocks.length - 1;
-        const earned = floors * 3;
+        const earned = floors * 4;
         state.coins += earned;
         localStorage.setItem('rungo_coins', String(state.coins));
         if (floors > towerBest) {
@@ -4103,10 +5021,11 @@
           localStorage.setItem('rungo_tower_best', String(towerBest));
         }
         pushArcadeScore('tower_ranking', 'rungo_tower_ranking', floors);
+        pushDailyScore('tower_ranking', { name: state.nickname || '플레이어', score: floors }, 'score');
         renderAll();
         drawTower();
         if (towerBtn) towerBtn.textContent = '🧱 다시 쌓기!';
-        if (towerStatusText) towerStatusText.textContent = `💥 무너졌어요! ${floors}층 성공 (+🪙${earned}코인)`;
+        if (towerStatusText) towerStatusText.textContent = `💥 무너졌어요! ${floors}층 성공 (+🪙${earned}코인, 참가비 ${TOWER_FEE}코인)`;
         playTone(220, 0.14, 'sawtooth', 0.08);
         return;
       }
@@ -4206,17 +5125,21 @@
     updateHiloUI();
 
     // Init
+    loadDailyLocal();
     renderAll();
     drawIdleFrame();
     renderArcadeRankings();
     syncRankingsFromCloud();
+    syncDailyFromCloud();
     syncArcadeFromCloud('mole_ranking', 'rungo_mole_ranking');
     syncArcadeFromCloud('tower_ranking', 'rungo_tower_ranking');
+    adoptProfile(state.nickname);
     if (state.nickname && state.nickname !== '플레이어' && state.bestDist > 0) {
       pushRunScoreToCloud({ name: state.nickname, dist: state.bestDist, coins: state.todayCoins || 0, date: state.todayDate });
     }
     setInterval(() => {
       syncRankingsFromCloud();
+      syncDailyFromCloud();
       syncArcadeFromCloud('mole_ranking', 'rungo_mole_ranking');
       syncArcadeFromCloud('tower_ranking', 'rungo_tower_ranking');
     }, 15000);
