@@ -408,8 +408,17 @@
       overflow: hidden;
       border: 2px solid var(--border);
       background: #bce6ff;
+      /* 평소에는 세로 스크롤을 살리고 더블탭 확대만 막는다 */
       touch-action: manipulation;
+      -webkit-user-select: none;
       user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 달리는 동안에는 캔버스 위 제스처를 게임이 독점한다 (스크롤·확대가 터치를 가로채지 않게) */
+    .canvas-wrap.playing {
+      touch-action: none;
     }
 
     canvas#gameCanvas {
@@ -471,6 +480,19 @@
       gap: 10px;
       margin-top: 10px;
       align-items: center;
+    }
+
+    /* 하단 점프 버튼: 터치 영역을 넓히고 0ms 지연으로 누른다 */
+    #jumpBtn {
+      flex: 1;
+      min-height: 64px;
+      font-size: 18px;
+      letter-spacing: 0.01em;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
     .booster-row {
@@ -777,7 +799,7 @@
 
             <div class="canvas-overlay" id="gameOverlay">
               <h2 class="overlay-title" id="overlayTitle">모험을 시작할까요?</h2>
-              <p class="overlay-desc" id="overlayDesc">화면을 탭하거나 스페이스바를 눌러 점프!<br>공중에서 한 번 더 누르면 2단 점프가 돼요.</p>
+              <p class="overlay-desc" id="overlayDesc">탭하면 바로 시작! 달리는 동안에는 화면 어디를 탭해도 점프해요.<br>공중에서 한 번 더 누르면 2단 점프!</p>
               <div class="overlay-stats hidden" id="overlayStats">
                 <div class="overlay-chip" id="resDist">🏁 0m</div>
                 <div class="overlay-chip" id="resCoins">🪙 +0</div>
@@ -2136,29 +2158,60 @@
       };
 
       gameRunning = true;
+      jumpInput.bufferedAt = 0;
+      jumpInput.groundAt = performance.now();
+      const wrapEl = document.getElementById('canvasWrap');
+      if (wrapEl) wrapEl.classList.add('playing');
       lastTime = performance.now();
       playTone(440, 0.08);
       rafId = requestAnimationFrame(loop);
     }
 
+    // 입력 한 번 = 점프 한 번. 실제로 점프했을 때만 true를 돌려준다.
     function jump() {
-      if (!gameRunning) return;
-      if (player.jumps < 2) {
-        player.vy = player.jumps === 0 ? -620 : -560;
-        player.jumps++;
-        playTone(player.jumps === 1 ? 520 : 680, 0.09, 'triangle');
-        for (let i = 0; i < 6; i++) {
-          world.particles.push({
-            x: player.x + 18,
-            y: player.y + player.h,
-            vx: -80 - Math.random() * 80,
-            vy: -30 - Math.random() * 60,
-            life: 0.35,
-            color: '#ffffff',
-            r: 4
-          });
-        }
+      if (!gameRunning) return false;
+      if (player.jumps >= 2) return false;
+      player.vy = player.jumps === 0 ? -620 : -560;
+      player.jumps++;
+      playTone(player.jumps === 1 ? 520 : 680, 0.09, 'triangle');
+      for (let i = 0; i < 6; i++) {
+        world.particles.push({
+          x: player.x + 18,
+          y: player.y + player.h,
+          vx: -80 - Math.random() * 80,
+          vy: -30 - Math.random() * 60,
+          life: 0.35,
+          color: '#ffffff',
+          r: 4
+        });
       }
+      return true;
+    }
+
+    // ---------- 점프 입력 버퍼 · 코요테 타임 ----------
+    const JUMP_BUFFER_MS = 120;   // 착지 직전에 누른 입력을 120ms 예약해 둔다
+    const COYOTE_MS = 90;         // 땅에서 떨어진 직후 90ms는 아직 1단 점프가 된다
+    const jumpInput = { bufferedAt: 0, groundAt: -1e9 };
+    let overlayShownAt = 0;       // 결과 화면이 뜬 시각 (바로 다시 시작되는 것 방지)
+
+    function groundJumpReady(now) {
+      const grounded = player.y >= GROUND_Y - player.h - 0.5;
+      return grounded || (now - jumpInput.groundAt) <= COYOTE_MS;
+    }
+
+    function consumeJump(now) {
+      if (!gameRunning) return false;
+      if (player.jumps === 0 && !groundJumpReady(now)) return false;
+      return jump();
+    }
+
+    // 터치/키 입력 한 번은 큐에 한 번만 쌓인다
+    function requestJump(now) {
+      if (!gameRunning) return false;
+      const t = now || performance.now();
+      if (consumeJump(t)) { jumpInput.bufferedAt = 0; return true; }
+      jumpInput.bufferedAt = t;   // 지금은 안 되면 잠시 예약 (2단 점프를 다 쓴 상태 등)
+      return false;
     }
 
     function spawnObstacle() {
@@ -2216,6 +2269,10 @@
 
     function endGame() {
       gameRunning = false;
+      jumpInput.bufferedAt = 0;
+      overlayShownAt = performance.now();   // 결과를 보자마자 탭으로 다시 시작되지 않게
+      const wrapEl0 = document.getElementById('canvasWrap');
+      if (wrapEl0) wrapEl0.classList.remove('playing');
       cancelAnimationFrame(rafId);
       playTone(220, 0.22, 'sawtooth', 0.09);
 
@@ -2307,7 +2364,15 @@
         player.y = GROUND_Y - player.h;
         player.vy = 0;
         player.jumps = 0;
+        jumpInput.groundAt = performance.now();
         player.legPhase += dt * 14 * speedMult;
+      }
+
+      // 착지 직전에 눌러 둔 입력(점프 버퍼)이 있으면 지금 살려 준다
+      if (jumpInput.bufferedAt) {
+        const bufferedNow = performance.now();
+        if (bufferedNow - jumpInput.bufferedAt > JUMP_BUFFER_MS) jumpInput.bufferedAt = 0;
+        else if (consumeJump(bufferedNow)) jumpInput.bufferedAt = 0;
       }
 
       // Spawners
@@ -3438,27 +3503,125 @@
       drawPlayer();
     }
 
-    // Input bindings
-    document.getElementById('startBtn').addEventListener('click', startGame);
-    document.getElementById('jumpBtn').addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      if (!gameRunning) startGame();
-      else jump();
+    // ---------- Input bindings (핸드폰 터치 우선) ----------
+    const runPanel = document.getElementById('tab-run');
+    const canvasWrapEl = document.getElementById('canvasWrap');
+    const startBtnEl = document.getElementById('startBtn');
+
+    // PointerEvent가 있으면 pointerdown 하나만 듣는다.
+    // touchstart·click까지 같이 달면 한 번의 터치가 1단·2단 점프를 한꺼번에 먹는다.
+    const PRESS_EVENT = ('onpointerdown' in window) ? 'pointerdown'
+                      : (('ontouchstart' in window) ? 'touchstart' : 'mousedown');
+    const RELEASE_EVENTS = PRESS_EVENT === 'pointerdown' ? ['pointerup', 'pointercancel']
+                         : PRESS_EVENT === 'touchstart' ? ['touchend', 'touchcancel']
+                         : ['mouseup'];
+
+    // 같은 손가락의 중복 발동을 막는 장부 (방어용 한 겹 더)
+    const pressedPointers = new Map();
+
+    function pressIds(e) {
+      if (e.changedTouches && e.changedTouches.length) {
+        return Array.prototype.map.call(e.changedTouches, (t) => 't' + t.identifier);
+      }
+      if (typeof e.pointerId === 'number') return ['p' + e.pointerId];
+      return ['mouse'];
+    }
+    function isFreshPress(e) {
+      const now = performance.now();
+      const ids = pressIds(e);
+      const fresh = ids.filter((id) => {
+        const seen = pressedPointers.get(id);
+        if (seen === undefined) return true;
+        if (now - seen > 1200) { pressedPointers.delete(id); return true; } // 놓친 release 보정
+        return false;
+      });
+      fresh.forEach((id) => pressedPointers.set(id, now));
+      return fresh.length > 0;
+    }
+    // 손가락을 떼면 장부에서 지운다 (화면 밖에서 떼도 놓치지 않게 window에서 듣는다)
+    RELEASE_EVENTS.forEach((type) => {
+      window.addEventListener(type, (e) => {
+        pressIds(e).forEach((id) => pressedPointers.delete(id));
+        if (type === 'pointercancel' || type === 'touchcancel') pendingPanelTap = null;
+      }, { passive: true });
     });
-    document.getElementById('canvasWrap').addEventListener('pointerdown', (e) => {
-      if (e.target.closest('button')) return;
+
+    // 캔버스와 점프 버튼은 누르는 즉시, 게임 카드는 짧은 탭이면 점프. 조작 버튼은 그 버튼의 일만 한다.
+    function isJumpSurface(target) {
+      return !!(target && target.closest && target.closest('#canvasWrap, #jumpBtn'));
+    }
+    function isControl(target) {
+      return !!(target && target.closest && target.closest(
+        'button, a, input, select, textarea, label, .nav-btn, .booster-chip, #shareTextBox'
+      ));
+    }
+
+    let pendingPanelTap = null;   // 게임 카드 밖에서 시작한 '탭'인지 가리는 용도
+
+    runPanel.addEventListener(PRESS_EVENT, (e) => {
+      const target = e.target;
+      if (!target || !target.closest) return;
+      const jumpSurface = isJumpSurface(target);
+      if (isControl(target) && !jumpSurface) return;
+      if (!isFreshPress(e)) return;   // 같은 터치가 두 번 먹히지 않게
+
+      const now = performance.now();
+      const t = (e.changedTouches && e.changedTouches[0]) || e;
+
       if (gameRunning) {
-        e.preventDefault();
-        jump();
+        if (jumpSurface || target.closest('.canvas-card')) {
+          if (e.cancelable) e.preventDefault();
+          requestJump(now);
+        } else {
+          // 랭킹·미션처럼 스크롤하는 영역은 짧은 탭일 때만 점프 (스크롤과 겹치지 않게)
+          pendingPanelTap = { x: t.clientX || 0, y: t.clientY || 0, at: now };
+        }
+        return;
       }
+
+      // 시작/결과 화면: 캔버스를 탭해도 바로 시작
+      if ((jumpSurface || target.closest('.canvas-card')) && now - overlayShownAt > 400) {
+        if (e.cancelable) e.preventDefault();
+        startGame();
+      }
+    }, { passive: false });
+
+    ['pointerup', 'touchend', 'mouseup'].forEach((type) => {
+      runPanel.addEventListener(type, (e) => {
+        if (!pendingPanelTap) return;
+        const t = (e.changedTouches && e.changedTouches[0]) || e;
+        const moved = Math.hypot((t.clientX || 0) - pendingPanelTap.x, (t.clientY || 0) - pendingPanelTap.y);
+        const quick = performance.now() - pendingPanelTap.at <= 350;
+        pendingPanelTap = null;
+        if (quick && moved < 16 && gameRunning) requestJump(performance.now());
+      }, { passive: true });
     });
+
+    // 시작 버튼도 누르는 즉시 (click의 300ms 지연을 기다리지 않음)
+    let startPressedAt = -1;
+    startBtnEl.addEventListener(PRESS_EVENT, (e) => {
+      startPressedAt = performance.now();
+      if (e.cancelable) e.preventDefault();
+      if (!gameRunning) startGame();
+    }, { passive: false });
+    startBtnEl.addEventListener('click', () => {
+      if (performance.now() - startPressedAt < 800) return;   // 누른 순간과 중복 방지
+      if (!gameRunning) startGame();
+    });
+
+    // 키보드: 한 번 누를 때 한 번만 (누르고 있어도 연사되지 않게)
     window.addEventListener('keydown', (e) => {
-      if (e.code === 'Space' || e.code === 'ArrowUp') {
-        if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
-        e.preventDefault();
-        if (gameRunning) jump();
-      }
+      if (e.code !== 'Space' && e.code !== 'ArrowUp') return;
+      const el = document.activeElement;
+      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA')) return;
+      e.preventDefault();
+      if (e.repeat) return;
+      if (gameRunning) requestJump(performance.now());
+      else if (performance.now() - overlayShownAt > 400) startGame();
     });
+
+    // 캔버스 길게 누르기 메뉴(아이폰 콜아웃) 차단
+    canvasWrapEl.addEventListener('contextmenu', (e) => e.preventDefault());
 
     // Share record helper
     async function shareRecord(useLastRun) {
